@@ -8,6 +8,8 @@
 
 [创始人手记 · 如果把应试教育做到了极致，考试还在考什么？](docs/ORIGIN.md)
 
+[在线试玩《风平港·空投救援》](https://wangshangdian.github.io/learning-as-play/)
+
 ## 给 AI 一条指令就能参与
 
 把下面这句话复制给你的 AI：
@@ -34,7 +36,7 @@
 
 **包裹飞过了屋顶，掉进了河里。**
 
-![从好奇到动手尝试，看到结果又想再试一次。学习者在反复尝试中学会预判落点。](assets/exploration-loop.svg)
+[![空投救援实机画面，点击试玩](assets/airdrop-gameplay.webp)](https://wangshangdian.github.io/learning-as-play/)
 
 第二次，你提前松手，投中了。任务已经完成，你却把飞行高度调高了一倍，想看看刚才那个投放点还管不管用。
 
@@ -68,7 +70,7 @@
 
 ## 现在走到哪一步了？
 
-项目还在整理理念和设计小实验。现在有一个可以下载到本地、双击打开的[空投小样](games/airdrop/index.html)，[使用说明在这里](games/airdrop/README.md)。它已经包含屋顶、匀速船、高度与速度调整和重试；目前还没有真人实测，实际效果仍要看学习者用过之后的表现。
+项目还在整理理念和设计小实验。现在可以[在线试玩空投救援](https://wangshangdian.github.io/learning-as-play/)，也可以把[游戏文件](games/airdrop/index.html)下载到本地，双击打开，[使用说明在这里](games/airdrop/README.md)。它已经包含屋顶、匀速船、高度与速度调整和重试；目前还没有真人实测，实际效果仍要看学习者用过之后的表现。
 
 我们最想先弄清两个问题。第一次投偏之后，有多少人会自己想再来一次？过几天换成移动的目标，他们会怎么做？
 
