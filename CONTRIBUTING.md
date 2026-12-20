@@ -1,3 +1,5 @@
+参与前先读：[AGENTS.md](AGENTS.md) · [docs/WORKFLOW.md](docs/WORKFLOW.md)
+
 # 如何参与学习如游戏
 
 当前阶段欢迎研究讨论、问题整理和小规模实验贡献。

@@ -1,0 +1,4138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e9efe3">
+  <title>风平港 · 空投救援</title>
+  <style>
+    :root {
+      --ink: #173d44;
+      --ink-2: #355f65;
+      --muted: #627b7d;
+      --paper: #f7f0df;
+      --paper-deep: #ebdfc7;
+      --card: #fffaf0;
+      --card-solid: #fffdf8;
+      --coral: #e5674a;
+      --coral-dark: #bf4833;
+      --amber: #efb64a;
+      --sea: #2e8b99;
+      --sea-deep: #1c6576;
+      --blue: #3f7188;
+      --mint: #b9ddd1;
+      --line: rgba(23, 61, 68, .16);
+      --line-strong: rgba(23, 61, 68, .28);
+      --shadow: 0 20px 50px rgba(23, 61, 68, .13);
+      --font: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+      --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 300px;
+      background: #e8efe4;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at 10% 6%, rgba(255, 255, 255, .86), transparent 30%),
+        radial-gradient(circle at 88% 0%, rgba(239, 182, 74, .15), transparent 29%),
+        linear-gradient(158deg, #f6f0e2 0%, #e8f0e5 52%, #dfece8 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    summary:focus-visible,
+    canvas:focus-visible {
+      outline: 3px solid rgba(239, 182, 74, .9);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app {
+      position: relative;
+      width: min(1380px, 100%);
+      margin: 0 auto;
+      padding: 24px clamp(12px, 2.8vw, 38px) 28px;
+    }
+
+    .app::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .32;
+      background-image: radial-gradient(rgba(23, 61, 68, .16) .7px, transparent .7px);
+      background-size: 13px 13px;
+      mask-image: linear-gradient(to bottom, #000, transparent 78%);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+
+    .kicker-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 0 0 4px rgba(229, 103, 74, .14);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "FangSong", "STFangsong", "KaiTi", "Microsoft YaHei", serif;
+      font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+      line-height: .98;
+      letter-spacing: .06em;
+      font-weight: 800;
+    }
+
+    .tagline {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .status-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 250, 240, .78);
+      box-shadow: 0 6px 18px rgba(23, 61, 68, .07);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 0 4px rgba(239, 182, 74, .18);
+    }
+
+    .status-pill[data-phase="flying"] .status-dot,
+    .status-pill[data-phase="falling"] .status-dot {
+      background: var(--coral);
+      box-shadow: 0 0 0 4px rgba(229, 103, 74, .18);
+      animation: pulse-dot 1.1s ease-in-out infinite;
+    }
+
+    .status-pill[data-phase="result"] .status-dot {
+      background: #2e9a82;
+      box-shadow: 0 0 0 4px rgba(46, 154, 130, .18);
+    }
+
+    .status-pill[data-phase="miss"] .status-dot {
+      background: var(--coral);
+      box-shadow: 0 0 0 4px rgba(229, 103, 74, .18);
+    }
+
+    .status-pill[data-phase="replay"] .status-dot {
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(63, 113, 136, .18);
+    }
+
+    @keyframes pulse-dot {
+      50% { transform: scale(.72); opacity: .6; }
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 348px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stage-card {
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid rgba(23, 61, 68, .14);
+      border-radius: 27px;
+      background: rgba(255, 250, 240, .88);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9.55;
+      min-height: 330px;
+      overflow: hidden;
+      border-radius: 19px;
+      background: #9fd3d0;
+      isolation: isolate;
+    }
+
+    #scene {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .canvas-shell[data-phase="flying"] #scene {
+      cursor: crosshair;
+    }
+
+    .hud-row {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-chip {
+      max-width: 100%;
+      padding: 6px 10px;
+      border: 1px solid rgba(23, 61, 68, .14);
+      border-radius: 999px;
+      background: rgba(255, 250, 240, .88);
+      box-shadow: 0 4px 12px rgba(23, 61, 68, .08);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      backdrop-filter: blur(7px);
+    }
+
+    .hud-config {
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    .hud-clock {
+      position: absolute;
+      top: 49px;
+      left: 15px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: rgba(23, 61, 68, .66);
+      color: #fff6e3;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      line-height: 1.3;
+      pointer-events: none;
+      backdrop-filter: blur(5px);
+    }
+
+    .stage-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 13px;
+      width: max-content;
+      max-width: calc(100% - 24px);
+      padding: 7px 13px;
+      transform: translateX(-50%);
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 999px;
+      background: rgba(23, 61, 68, .82);
+      box-shadow: 0 6px 16px rgba(17, 48, 54, .18);
+      color: #fff6e4;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      backdrop-filter: blur(7px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .canvas-shell[data-phase="flying"] .stage-banner {
+      background: rgba(191, 72, 51, .9);
+    }
+
+    .canvas-shell[data-phase="replay"] .stage-banner {
+      background: rgba(43, 91, 112, .9);
+    }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 15px 8px 5px;
+    }
+
+    .action-copy {
+      min-width: 0;
+    }
+
+    .action-title {
+      color: var(--ink);
+      font-size: clamp(16px, 1.7vw, 20px);
+      font-weight: 900;
+      line-height: 1.35;
+      letter-spacing: .01em;
+    }
+
+    .action-sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .action-buttons {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 850;
+      letter-spacing: .02em;
+      white-space: nowrap;
+      transition: transform .14s ease, box-shadow .14s ease, background .14s ease, opacity .14s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      cursor: default;
+      opacity: .52;
+    }
+
+    .btn-primary {
+      min-width: 112px;
+      border-color: var(--coral-dark);
+      background: linear-gradient(180deg, #ed7558, var(--coral));
+      box-shadow: 0 5px 0 var(--coral-dark), 0 10px 22px rgba(191, 72, 51, .2);
+      color: #fffaf1;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      box-shadow: 0 2px 0 var(--coral-dark), 0 6px 14px rgba(191, 72, 51, .18);
+      transform: translateY(3px);
+    }
+
+    .btn-secondary {
+      border-color: rgba(23, 61, 68, .22);
+      background: #fffaf0;
+      box-shadow: 0 3px 0 rgba(23, 61, 68, .12);
+      color: var(--ink);
+    }
+
+    .btn-ghost {
+      width: 100%;
+      min-height: 40px;
+      margin-top: 12px;
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, .56);
+      color: var(--ink);
+    }
+
+    .console {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .panel {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255, 250, 240, .84);
+      box-shadow: 0 8px 22px rgba(23, 61, 68, .065);
+      backdrop-filter: blur(8px);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+
+    .panel-index {
+      display: inline-grid;
+      place-items: center;
+      min-width: 25px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: rgba(229, 103, 74, .12);
+      color: var(--coral-dark);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .panel-hint {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .target-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 58px;
+      padding: 9px 9px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 253, 248, .82);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+
+    .target-btn:hover {
+      border-color: rgba(229, 103, 74, .55);
+      transform: translateY(-1px);
+    }
+
+    .target-btn.is-active {
+      border-color: var(--coral);
+      background: linear-gradient(135deg, #fff7e8, #ffe5d8);
+      box-shadow: inset 0 0 0 1px rgba(229, 103, 74, .28), 0 5px 13px rgba(229, 103, 74, .11);
+    }
+
+    .target-icon {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(23, 61, 68, .08);
+      color: var(--ink);
+    }
+
+    .target-btn.is-active .target-icon {
+      background: var(--coral);
+      color: #fff9ef;
+    }
+
+    .target-icon svg {
+      width: 21px;
+      height: 21px;
+      display: block;
+    }
+
+    .target-btn strong,
+    .target-btn small {
+      display: block;
+    }
+
+    .target-btn strong {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .target-btn small {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .slider-row + .slider-row {
+      margin-top: 12px;
+    }
+
+    .slider-row label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .slider-row output {
+      color: var(--coral-dark);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 7px;
+      margin: 11px 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--coral) 0 var(--fill, 50%), #ddd4c1 var(--fill, 50%) 100%);
+      cursor: pointer;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border: 3px solid var(--coral);
+      border-radius: 50%;
+      background: #fffaf0;
+      box-shadow: 0 2px 7px rgba(23, 61, 68, .22);
+      cursor: grab;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      border: 3px solid var(--coral);
+      border-radius: 50%;
+      background: #fffaf0;
+      box-shadow: 0 2px 7px rgba(23, 61, 68, .22);
+      cursor: grab;
+    }
+
+    input[type="range"]:disabled {
+      cursor: not-allowed;
+      opacity: .48;
+    }
+
+    .range-ends {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .readout-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .readout-row > div {
+      padding: 9px 10px;
+      border: 1px solid rgba(23, 61, 68, .08);
+      border-radius: 12px;
+      background: rgba(235, 223, 199, .44);
+    }
+
+    .readout-row small,
+    .readout-row strong {
+      display: block;
+    }
+
+    .readout-row small {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.3;
+    }
+
+    .readout-row strong {
+      margin-top: 3px;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.2;
+    }
+
+    .panel-compact {
+      padding-top: 13px;
+      padding-bottom: 13px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggle-row strong,
+    .toggle-row small {
+      display: block;
+    }
+
+    .toggle-row strong {
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .toggle-row small {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+
+    .switch {
+      position: relative;
+      flex: 0 0 auto;
+      display: block;
+      width: 46px;
+      height: 26px;
+      cursor: pointer;
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .switch span {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(23, 61, 68, .18);
+      border-radius: 999px;
+      background: #dcd4c2;
+      transition: background .18s ease, border-color .18s ease;
+    }
+
+    .switch span::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fffaf0;
+      box-shadow: 0 2px 5px rgba(23, 61, 68, .24);
+      transition: transform .18s ease;
+    }
+
+    .switch input:checked + span {
+      border-color: var(--coral-dark);
+      background: var(--coral);
+    }
+
+    .switch input:checked + span::after {
+      transform: translateX(20px);
+    }
+
+    .switch input:focus-visible + span {
+      outline: 3px solid rgba(239, 182, 74, .9);
+      outline-offset: 3px;
+    }
+
+    .tip-line {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed rgba(23, 61, 68, .15);
+      color: var(--ink-2);
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+
+    .text-btn {
+      margin-left: auto;
+      padding: 3px 5px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--blue);
+      cursor: pointer;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .text-btn:disabled {
+      cursor: default;
+      opacity: .35;
+      text-decoration: none;
+    }
+
+    .summary-card {
+      padding: 11px 12px;
+      border-radius: 14px;
+    }
+
+    .summary-card + .summary-card {
+      margin-top: 8px;
+    }
+
+    .summary-current {
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 248, .88);
+    }
+
+    .summary-previous {
+      border: 1px dashed rgba(63, 113, 136, .42);
+      background: rgba(63, 113, 136, .075);
+    }
+
+    .summary-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--coral-dark);
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: .05em;
+    }
+
+    .summary-previous .summary-label {
+      color: var(--blue);
+    }
+
+    .summary-main {
+      margin-top: 4px;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .summary-meta {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+
+    .result-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .02em;
+    }
+
+    .result-tag.hit {
+      background: rgba(46, 154, 130, .16);
+      color: #1f7868;
+    }
+
+    .result-tag.miss {
+      background: rgba(229, 103, 74, .15);
+      color: var(--coral-dark);
+    }
+
+    .compare-note {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(239, 182, 74, .17);
+      color: #6f4b1c;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .physics-panel summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      list-style: none;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: .03em;
+    }
+
+    .physics-panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .physics-panel summary > span:first-child {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .details-chevron {
+      color: var(--coral-dark);
+      font-family: var(--mono);
+      font-size: 18px;
+      line-height: 1;
+      transition: transform .18s ease;
+    }
+
+    .physics-panel[open] .details-chevron {
+      transform: rotate(45deg);
+    }
+
+    .physics-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(23, 61, 68, .16);
+    }
+
+    .physics-body p {
+      margin: 0 0 9px;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      line-height: 1.7;
+    }
+
+    .formula {
+      margin: 9px 0;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--ink);
+      color: #fff4dc;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+
+    .constants {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px 10px;
+      margin: 10px 0 0;
+    }
+
+    .constants div {
+      padding: 7px 8px;
+      border-radius: 9px;
+      background: rgba(235, 223, 199, .42);
+    }
+
+    .constants dt {
+      color: var(--muted);
+      font-size: 9.5px;
+    }
+
+    .constants dd {
+      margin: 2px 0 0;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .test-summary {
+      margin-top: 9px;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .test-summary.ok {
+      color: #1f7868;
+    }
+
+    .test-summary.fail {
+      color: var(--coral-dark);
+    }
+
+    .test-list {
+      max-height: 190px;
+      margin: 8px 0 0;
+      padding: 0;
+      overflow: auto;
+      list-style: none;
+      scrollbar-width: thin;
+    }
+
+    .test-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 5px 0;
+      border-top: 1px solid rgba(23, 61, 68, .08);
+      color: var(--ink-2);
+      font-size: 10.5px;
+      line-height: 1.5;
+    }
+
+    .test-list .mark {
+      flex: 0 0 auto;
+      font-family: var(--mono);
+      font-weight: 900;
+    }
+
+    .test-list li.ok .mark {
+      color: #1f8a76;
+    }
+
+    .test-list li.fail .mark {
+      color: var(--coral-dark);
+    }
+
+    .test-list small {
+      display: block;
+      margin-top: 1px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9.5px;
+    }
+
+    .footnote {
+      margin-top: 16px;
+      color: rgba(53, 95, 101, .72);
+      font-size: 11px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    @media (max-width: 1040px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .console {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+      }
+
+      .compare-panel,
+      .physics-panel {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .app {
+        padding: 14px 10px 22px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .tagline {
+        font-size: 11.5px;
+      }
+
+      .status-pill {
+        padding: 7px 10px;
+        font-size: 10.5px;
+      }
+
+      .stage-card {
+        padding: 7px;
+        border-radius: 22px;
+      }
+
+      .canvas-shell {
+        aspect-ratio: 4 / 4.85;
+        max-height: 590px;
+        min-height: 380px;
+        border-radius: 16px;
+      }
+
+      .hud-row {
+        top: 9px;
+        left: 9px;
+        right: 9px;
+      }
+
+      .hud-chip {
+        padding: 5px 8px;
+        font-size: 10px;
+      }
+
+      .hud-clock {
+        top: 42px;
+        left: 11px;
+        font-size: 9.5px;
+      }
+
+      .stage-banner {
+        bottom: 9px;
+        padding: 6px 10px;
+        font-size: 10.5px;
+      }
+
+      .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 11px;
+        padding: 12px 4px 4px;
+      }
+
+      .action-sub {
+        font-size: 11.5px;
+      }
+
+      .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      }
+
+      .btn {
+        width: 100%;
+        padding: 0 12px;
+      }
+
+      .console {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .panel {
+        padding: 13px;
+        border-radius: 17px;
+      }
+
+      .target-btn {
+        min-height: 56px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      h1 {
+        font-size: 2.05rem;
+      }
+
+      .status-pill {
+        padding: 6px 8px;
+      }
+
+      .hud-chip {
+        font-size: 9.3px;
+      }
+
+      .target-btn small {
+        font-size: 9px;
+      }
+
+      .constants {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="title-block">
+        <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span>风平港 · 应急飞行队</div>
+        <h1>空投救援</h1>
+        <p class="tagline">海风正好，把药送到屋顶或河面的船上。</p>
+      </div>
+      <div class="status-pill" id="statusPill" data-phase="ready">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusPillText">准备起飞</span>
+      </div>
+    </header>
+
+    <section class="game-layout">
+      <section class="stage-card" id="stageCard" aria-label="空投游戏区域">
+        <div class="canvas-shell" id="canvasShell" data-phase="ready">
+          <canvas id="scene" tabindex="0" aria-label="风平港海滨场景：救援飞机从屋顶和河面上方飞过，飞行中点击画面投放药箱"></canvas>
+          <div class="hud-row" aria-hidden="true">
+            <div class="hud-chip" id="hudTarget">目标 · 屋顶</div>
+            <div class="hud-chip hud-config" id="hudConfig">高度 48 m · 速度 26 m/s</div>
+          </div>
+          <div class="hud-clock" id="hudClock" aria-hidden="true">t = 0.0 s</div>
+          <div class="stage-banner" id="stageBanner" aria-live="polite">调好高度和速度，点「起飞」</div>
+        </div>
+
+        <div class="action-bar">
+          <div class="action-copy" aria-live="polite">
+            <div class="action-title" id="statusTitle">先调高度和速度，再起飞</div>
+            <div class="action-sub" id="statusSub">飞机进场后，点击画面或按空格投放。无空气阻力，g = 9.8 m/s²。</div>
+          </div>
+          <div class="action-buttons">
+            <button type="button" class="btn btn-primary" id="primaryBtn">起飞</button>
+            <button type="button" class="btn btn-secondary" id="secondaryBtn" hidden>慢放回放</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="console" aria-label="目标与飞行设置">
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-index">01</span>
+            <h2>送往哪里</h2>
+          </div>
+          <div class="target-grid" role="group" aria-label="选择投放目标">
+            <button type="button" class="target-btn is-active" id="targetRoof" data-target="roof" aria-pressed="true">
+              <span class="target-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 11.5 12 4l9 7.5"></path>
+                  <path d="M5.5 10.5V20h13v-9.5"></path>
+                  <path d="M9.5 20v-5.2h5V20"></path>
+                  <path d="M12 6.6v3.1M10.4 8.1h3.2"></path>
+                </svg>
+              </span>
+              <span><strong>屋顶</strong><small>固定靶 · 宽 22 m</small></span>
+            </button>
+            <button type="button" class="target-btn" id="targetBoat" data-target="boat" aria-pressed="false">
+              <span class="target-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 14.5h18l-2.4 4.2H5.7L3 14.5Z"></path>
+                  <path d="M7 14.5V9.8h5.2v4.7"></path>
+                  <path d="M12.2 11.2h4l1.2 3.3"></path>
+                  <path d="M9.6 9.8V6.5"></path>
+                  <path d="M9.6 6.5h4.4l-1.4 1.7 1.4 1.6H9.6"></path>
+                </svg>
+              </span>
+              <span><strong>匀速船</strong><small>向左 6 m/s · 宽 18 m</small></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-index">02</span>
+            <h2>飞前设定</h2>
+            <span class="panel-hint">起飞后锁定</span>
+          </div>
+
+          <div class="slider-row">
+            <label for="altSlider"><span>飞行高度</span><output id="altValue" for="altSlider">48 m</output></label>
+            <input id="altSlider" type="range" min="30" max="68" step="1" value="48" aria-label="飞行高度，单位米">
+            <div class="range-ends"><span>30 m</span><span>68 m</span></div>
+          </div>
+
+          <div class="slider-row">
+            <label for="speedSlider"><span>平飞速度</span><output id="speedValue" for="speedSlider">26 m/s</output></label>
+            <input id="speedSlider" type="range" min="16" max="36" step="1" value="26" aria-label="飞机平飞速度，单位米每秒">
+            <div class="range-ends"><span>16 m/s</span><span>36 m/s</span></div>
+          </div>
+
+          <div class="readout-row">
+            <div><small>到目标平面下落</small><strong id="fallTimeReadout">— s</strong></div>
+            <div><small>水平惯性速度</small><strong id="horizontalReadout">26 m/s</strong></div>
+          </div>
+        </section>
+
+        <section class="panel panel-compact">
+          <div class="toggle-row">
+            <div>
+              <strong>慢放 0.35×</strong>
+              <small>只拉长观看时间，物理不变</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="slowToggle">
+              <span></span>
+              <em class="sr-only">开启慢放</em>
+            </label>
+          </div>
+          <div class="tip-line">松开后，药箱仍带着飞机的水平速度向前飞。</div>
+        </section>
+
+        <section class="panel compare-panel">
+          <div class="panel-head">
+            <span class="panel-index">03</span>
+            <h2>投后对照</h2>
+            <button type="button" class="text-btn" id="clearCompareBtn" disabled>清除对照</button>
+          </div>
+          <div class="summary-card summary-current" id="currentSummary">
+            <div class="summary-label">本次</div>
+            <div class="summary-main">等待投放</div>
+            <div class="summary-meta">投完后，落点、差几米和飞行数据会留在这里。</div>
+          </div>
+          <div class="summary-card summary-previous" id="previousSummary">
+            <div class="summary-label">上次对照</div>
+            <div class="summary-main">还没有上次</div>
+            <div class="summary-meta">下一次起飞会自动保留这一投的蓝色虚线轨迹。</div>
+          </div>
+          <div class="compare-note" id="compareNote" hidden></div>
+        </section>
+
+        <details class="panel physics-panel" id="physicsDetails">
+          <summary>
+            <span><span class="panel-index">04</span> 物理与源码</span>
+            <span class="details-chevron" aria-hidden="true">+</span>
+          </summary>
+          <div class="physics-body">
+            <p>坐标用米，时间用秒，高度向上量。药箱离机后水平速度不变，竖直方向只受重力：</p>
+            <div class="formula">x(t) = x₀ + v₀t<br>h(t) = h₀ − ½ × 9.8 × t²<br>t靶 = √(2(h₀ − h靶) / 9.8)</div>
+            <p>船以 6 m/s 向左匀速行驶，判定时看药箱到达目标平面那一刻，药箱相对目标中心偏了多少米。判定之后再落水的那一段只作展示。</p>
+            <dl class="constants">
+              <div><dt>重力加速度</dt><dd>g = 9.8 m/s²</dd></div>
+              <div><dt>屋顶靶面</dt><dd>+10.0 m，半宽 11 m</dd></div>
+              <div><dt>船面靶面</dt><dd>+3.5 m，半宽 9 m</dd></div>
+              <div><dt>水平范围</dt><dd>0–430 m，镜头自动跟随</dd></div>
+            </dl>
+            <button type="button" class="btn btn-ghost" id="runTestsBtn">运行自检</button>
+            <div class="test-summary" id="testSummary">还没运行</div>
+            <ul class="test-list" id="testList"></ul>
+            <pre id="selfTestOutput" class="sr-only" aria-live="polite"></pre>
+          </div>
+        </details>
+      </aside>
+    </section>
+
+    <footer class="footnote">风平港 · 空投救援 · 单文件离线小样，无题库、无积分，随时再飞。</footer>
+  </main>
+
+  <script id="physics-core">
+    (function (root) {
+      'use strict';
+
+      const P = Object.freeze({
+        G: 9.8,
+        VIEW_WIDTH: 240,
+        WORLD_WIDTH: 430,
+        START_X: -18,
+        FLIGHT_END_X: 246,
+        ALT_MIN: 30,
+        ALT_MAX: 68,
+        ALT_DEFAULT: 48,
+        SPEED_MIN: 16,
+        SPEED_MAX: 36,
+        SPEED_DEFAULT: 26,
+        ROOF_X: 180,
+        ROOF_ALT: 10,
+        ROOF_HALF_WIDTH: 11,
+        BOAT_START_X: 224,
+        BOAT_SPEED: 6,
+        BOAT_DECK_ALT: 3.5,
+        BOAT_HALF_WIDTH: 9,
+        CAMERA_PAD: 12,
+        SLOW_RATE: 0.35,
+        REPLAY_RATE: 0.45
+      });
+
+      const TARGETS = Object.freeze({
+        roof: Object.freeze({
+          id: 'roof',
+          label: '屋顶',
+          planeAlt: P.ROOF_ALT,
+          halfWidth: P.ROOF_HALF_WIDTH
+        }),
+        boat: Object.freeze({
+          id: 'boat',
+          label: '匀速船',
+          planeAlt: P.BOAT_DECK_ALT,
+          halfWidth: P.BOAT_HALF_WIDTH
+        })
+      });
+
+      function fallTime(dropAltitude, targetAltitude, g = P.G) {
+        const dropHeight = dropAltitude - targetAltitude;
+        if (dropHeight <= 0) return 0;
+        return Math.sqrt((2 * dropHeight) / g);
+      }
+
+      function altitudeAt(dropAltitude, tau, g = P.G) {
+        return dropAltitude - 0.5 * g * tau * tau;
+      }
+
+      function horizontalAt(dropX, speed, tau) {
+        return dropX + speed * tau;
+      }
+
+      function planeXAt(worldTime, speed = P.SPEED_DEFAULT) {
+        return P.START_X + speed * worldTime;
+      }
+
+      function boatXAt(worldTime) {
+        return P.BOAT_START_X - P.BOAT_SPEED * worldTime;
+      }
+
+      function targetPlaneAltitude(type) {
+        return TARGETS[type].planeAlt;
+      }
+
+      function targetHalfWidth(type) {
+        return TARGETS[type].halfWidth;
+      }
+
+      function targetCenterAt(type, worldTime) {
+        return type === 'boat' ? boatXAt(worldTime) : P.ROOF_X;
+      }
+
+      function directionOf(signedError) {
+        if (signedError < -1e-9) return '左';
+        if (signedError > 1e-9) return '右';
+        return '中';
+      }
+
+      function simulateDrop(params) {
+        const targetType = params.targetType;
+        const altitude = params.altitude;
+        const planeSpeed = params.planeSpeed;
+        const dropTime = params.dropTime;
+        const targetAlt = targetPlaneAltitude(targetType);
+        const halfWidth = targetHalfWidth(targetType);
+        const tHit = fallTime(altitude, targetAlt);
+        const tWater = fallTime(altitude, 0);
+        const dropX = Number.isFinite(params.dropX)
+          ? params.dropX
+          : planeXAt(dropTime, planeSpeed);
+        const impactX = horizontalAt(dropX, planeSpeed, tHit);
+        const targetCenterAtImpact = targetCenterAt(targetType, dropTime + tHit);
+        const signedError = impactX - targetCenterAtImpact;
+        const hit = Math.abs(signedError) <= halfWidth + 1e-9;
+        const waterX = horizontalAt(dropX, planeSpeed, tWater);
+
+        return {
+          targetType: targetType,
+          targetAlt: targetAlt,
+          halfWidth: halfWidth,
+          altitude: altitude,
+          planeSpeed: planeSpeed,
+          dropTime: dropTime,
+          dropX: dropX,
+          tHit: tHit,
+          tWater: tWater,
+          impactX: impactX,
+          targetCenterAtImpact: targetCenterAtImpact,
+          signedError: signedError,
+          direction: directionOf(signedError),
+          hit: hit,
+          horizontalTravel: planeSpeed * tHit,
+          waterX: waterX,
+          boatXAtDrop: boatXAt(dropTime),
+          complete: false
+        };
+      }
+
+      function releaseSolution(params) {
+        const targetType = params.targetType;
+        const altitude = params.altitude;
+        const planeSpeed = params.planeSpeed;
+        const tHit = fallTime(altitude, targetPlaneAltitude(targetType));
+        let dropTime;
+
+        if (targetType === 'boat') {
+          dropTime =
+            (P.BOAT_START_X - P.START_X) / (planeSpeed + P.BOAT_SPEED) - tHit;
+        } else {
+          dropTime = (P.ROOF_X - P.START_X) / planeSpeed - tHit;
+        }
+
+        const dropX = planeXAt(dropTime, planeSpeed);
+        const impactX = horizontalAt(dropX, planeSpeed, tHit);
+        const targetCenterAtImpact = targetCenterAt(targetType, dropTime + tHit);
+
+        return {
+          dropTime: dropTime,
+          dropX: dropX,
+          tHit: tHit,
+          impactX: impactX,
+          targetCenterAtImpact: targetCenterAtImpact,
+          signedError: impactX - targetCenterAtImpact
+        };
+      }
+
+      function fitCamera(attempt) {
+        const xs = [
+          attempt.dropX,
+          attempt.impactX,
+          attempt.targetCenterAtImpact,
+          attempt.waterX
+        ];
+        const minX = Math.min.apply(null, xs);
+        const maxX = Math.max.apply(null, xs);
+        const span = maxX - minX;
+        const viewW = Math.min(
+          P.WORLD_WIDTH,
+          Math.max(P.VIEW_WIDTH, span + 2 * P.CAMERA_PAD)
+        );
+        let x = (minX + maxX) / 2 - viewW / 2;
+        x = Math.max(0, Math.min(P.WORLD_WIDTH - viewW, x));
+        return { x: x, viewW: viewW };
+      }
+
+      function formatError(signedError) {
+        const abs = Math.abs(signedError);
+        const direction = directionOf(signedError);
+        if (direction === '中') {
+          return { direction: '中', abs: 0, label: '正中靶心' };
+        }
+        return {
+          direction: direction,
+          abs: abs,
+          label: '偏' + direction + ' ' + abs.toFixed(1) + ' m'
+        };
+      }
+
+      function runPhysicsTests() {
+        const items = [];
+
+        function assert(condition, message) {
+          if (!condition) throw new Error(message || '断言失败');
+        }
+
+        function near(actual, expected, epsilon, message) {
+          assert(
+            Math.abs(actual - expected) <= epsilon,
+            (message || '数值不相等') +
+              '：期望 ' + expected + '，实际 ' + actual
+          );
+        }
+
+        function test(name, body) {
+          try {
+            const detail = body();
+            items.push({ name: name, ok: true, detail: detail || '通过' });
+          } catch (error) {
+            items.push({ name: name, ok: false, detail: error.message });
+          }
+        }
+
+        test('重力下落时间：68 m → 10 m', function () {
+          const expected = Math.sqrt((2 * (68 - 10)) / 9.8);
+          near(fallTime(68, 10), expected, 1e-10, '下落时间');
+          assert(P.G === 9.8, '重力加速度必须固定为 9.8');
+          return 't = ' + expected.toFixed(4) + ' s，g = 9.8 m/s²';
+        });
+
+        test('屋顶命中：先算下落时间，再定投放点', function () {
+          const solution = releaseSolution({
+            targetType: 'roof',
+            altitude: 52,
+            planeSpeed: 30
+          });
+          const shot = simulateDrop({
+            targetType: 'roof',
+            altitude: 52,
+            planeSpeed: 30,
+            dropTime: solution.dropTime
+          });
+          near(shot.signedError, 0, 1e-9, '屋顶中心误差');
+          assert(shot.hit, '对准靶心应当命中');
+          near(altitudeAt(52, shot.tHit), 10, 1e-9, '到靶面时高度');
+          return (
+            't靶 = ' + shot.tHit.toFixed(3) + ' s，水平飞 ' +
+            shot.horizontalTravel.toFixed(2) + ' m，误差 0.0 m'
+          );
+        });
+
+        test('屋顶偏左：松手偏早，落点小于靶心', function () {
+          const solution = releaseSolution({
+            targetType: 'roof',
+            altitude: 52,
+            planeSpeed: 30
+          });
+          const earlyBy = 0.45;
+          const shot = simulateDrop({
+            targetType: 'roof',
+            altitude: 52,
+            planeSpeed: 30,
+            dropTime: solution.dropTime - earlyBy
+          });
+          near(shot.signedError, -30 * earlyBy, 1e-9, '提前松手误差');
+          assert(shot.signedError < 0 && shot.direction === '左', '应显示偏左');
+          assert(!shot.hit, '偏 13.5 m 不应命中');
+          return '提前 0.45 s → 偏左 ' + Math.abs(shot.signedError).toFixed(1) + ' m';
+        });
+
+        test('屋顶边界：正好压线算命中，线外不算', function () {
+          const altitude = 50;
+          const speed = 25;
+          const tHit = fallTime(altitude, P.ROOF_ALT);
+          const base = {
+            targetType: 'roof',
+            altitude: altitude,
+            planeSpeed: speed,
+            dropTime: 0
+          };
+          const onLine = simulateDrop(Object.assign({}, base, {
+            dropX: P.ROOF_X - P.ROOF_HALF_WIDTH - speed * tHit
+          }));
+          const justOutside = simulateDrop(Object.assign({}, base, {
+            dropX: P.ROOF_X - P.ROOF_HALF_WIDTH - speed * tHit - 0.01
+          }));
+          near(onLine.signedError, -P.ROOF_HALF_WIDTH, 1e-9, '压线误差');
+          assert(onLine.hit, '正好压线应判命中');
+          assert(!justOutside.hit, '线外 1 cm 应判未命中');
+          return '误差 −11.00 m 命中，−11.01 m 未命中';
+        });
+
+        test('船确实在动：判定时船心 = 起点 − 6t', function () {
+          const dropTime = 2;
+          const shot = simulateDrop({
+            targetType: 'boat',
+            altitude: 50,
+            planeSpeed: 28,
+            dropTime: dropTime
+          });
+          const expectedCenter = P.BOAT_START_X - P.BOAT_SPEED * (dropTime + shot.tHit);
+          near(shot.targetCenterAtImpact, expectedCenter, 1e-9, '判定时船心');
+          assert(
+            shot.targetCenterAtImpact < shot.boatXAtDrop - 10,
+            '下落期间船应明显向左移动'
+          );
+          return (
+            '离机时船在 ' + shot.boatXAtDrop.toFixed(1) + ' m，判定时到 ' +
+            shot.targetCenterAtImpact.toFixed(1) + ' m'
+          );
+        });
+
+        test('船目标命中：迎向飞机，需要提前松手', function () {
+          const params = { targetType: 'boat', altitude: 46, planeSpeed: 26 };
+          const solution = releaseSolution(params);
+          const shot = simulateDrop({
+            targetType: 'boat',
+            altitude: 46,
+            planeSpeed: 26,
+            dropTime: solution.dropTime
+          });
+          assert(solution.dropTime > 0, '投放时刻应为正');
+          assert(shot.hit, '迎向运动的船对准应命中');
+          near(shot.signedError, 0, 1e-9, '船目标误差');
+          assert(shot.targetCenterAtImpact < P.BOAT_START_X - 20, '船应已明显移动');
+          return (
+            '离机 ' + shot.dropX.toFixed(1) + ' m，' + shot.tHit.toFixed(2) +
+            ' s 后在 ' + shot.impactX.toFixed(1) + ' m 追上船心'
+          );
+        });
+
+        test('到水面：tWater 时高度回到 0 m', function () {
+          const altitude = 60;
+          const speed = 30;
+          const dropTime = 1;
+          const shot = simulateDrop({
+            targetType: 'roof',
+            altitude: altitude,
+            planeSpeed: speed,
+            dropTime: dropTime
+          });
+          const tWater = Math.sqrt((2 * altitude) / 9.8);
+          near(shot.tWater, tWater, 1e-10, '落水总时间');
+          near(altitudeAt(altitude, tWater), 0, 1e-9, '落水高度');
+          near(shot.waterX, shot.dropX + speed * tWater, 1e-9, '水面落点');
+          assert(shot.tWater > shot.tHit, '落水发生在穿过屋顶靶面之后');
+          return (
+            'tWater = ' + tWater.toFixed(3) + ' s，水面 x = ' +
+            shot.waterX.toFixed(1) + ' m'
+          );
+        });
+
+        test('全部高度×速度组合都有可见投放解', function () {
+          let count = 0;
+          ['roof', 'boat'].forEach(function (targetType) {
+            for (let altitude = P.ALT_MIN; altitude <= P.ALT_MAX; altitude += 1) {
+              for (let speed = P.SPEED_MIN; speed <= P.SPEED_MAX; speed += 1) {
+                const solution = releaseSolution({
+                  targetType: targetType,
+                  altitude: altitude,
+                  planeSpeed: speed
+                });
+                const flightDuration = (P.FLIGHT_END_X - P.START_X) / speed;
+                assert(solution.dropTime > 0, '投放时刻必须为正');
+                assert(solution.dropTime < flightDuration, '投放必须早于飞机飞离');
+                assert(solution.dropX >= 0, '投放点不能跑出左侧');
+                assert(solution.dropX <= P.VIEW_WIDTH, '投放点必须在初始画面内');
+                assert(solution.impactX >= 0 && solution.impactX <= P.VIEW_WIDTH, '落点应在初始画面内');
+                assert(
+                  solution.targetCenterAtImpact >= 0 &&
+                    solution.targetCenterAtImpact <= P.VIEW_WIDTH,
+                  '判定时的目标应在初始画面内'
+                );
+                count += 1;
+              }
+            }
+          });
+          return '检查 ' + count + ' 组：投放点和落点全部在 0–240 m 可见范围';
+        });
+
+        test('最晚投放也不出画：镜头自动框住全程', function () {
+          const speed = P.SPEED_MAX;
+          const altitude = P.ALT_MAX;
+          const flightDuration = (P.FLIGHT_END_X - P.START_X) / speed;
+          const shot = simulateDrop({
+            targetType: 'boat',
+            altitude: altitude,
+            planeSpeed: speed,
+            dropTime: flightDuration
+          });
+          const camera = fitCamera(shot);
+          const points = [
+            shot.dropX,
+            shot.impactX,
+            shot.targetCenterAtImpact,
+            shot.waterX
+          ];
+          points.forEach(function (point) {
+            assert(point >= camera.x - 1e-7, '点 ' + point + ' 跑出镜头左侧');
+            assert(
+              point <= camera.x + camera.viewW + 1e-7,
+              '点 ' + point + ' 跑出镜头右侧'
+            );
+          });
+          assert(shot.waterX <= P.WORLD_WIDTH, '水面落点必须留在世界范围内');
+          assert(camera.viewW <= P.WORLD_WIDTH, '镜头宽度不能超过世界');
+          return (
+            '最晚松手仍框住 ' + camera.x.toFixed(1) + '–' +
+            (camera.x + camera.viewW).toFixed(1) + ' m，落水 ' +
+            shot.waterX.toFixed(1) + ' m'
+          );
+        });
+
+        test('慢放 0.35× 只改步长，不改落点', function () {
+          const solution = releaseSolution({
+            targetType: 'roof',
+            altitude: 48,
+            planeSpeed: 28
+          });
+          const direct = simulateDrop({
+            targetType: 'roof',
+            altitude: 48,
+            planeSpeed: 28,
+            dropTime: solution.dropTime
+          });
+          const frame = 1 / 60;
+          let simulatedTau = 0;
+          let frames = 0;
+          while (simulatedTau < solution.tHit - 1e-12) {
+            simulatedTau = Math.min(simulatedTau + frame * P.SLOW_RATE, solution.tHit);
+            frames += 1;
+          }
+          near(simulatedTau, solution.tHit, 1e-12, '慢放累加时间');
+          near(direct.signedError, 0, 1e-9, '直接公式误差');
+          assert(frames > Math.ceil(solution.tHit / frame), '慢放应需要更多帧');
+          return (
+            '同一投用 ' + frames + ' 帧（60 fps 慢放）到达 t靶，误差仍为 0.0 m'
+          );
+        });
+
+        test('水平匀速：速度越快，同样高度飞得越远', function () {
+          const tHit = fallTime(50, P.ROOF_ALT);
+          const travelSlow = horizontalAt(0, 20, tHit);
+          const travelFast = horizontalAt(0, 30, tHit);
+          assert(travelFast > travelSlow, '更快的水平速度应飞得更远');
+          near(
+            horizontalAt(10, 30, tHit / 2) - 10,
+            30 * (tHit / 2),
+            1e-9,
+            '半程水平位移'
+          );
+          return (
+            '同样下落 ' + tHit.toFixed(2) + ' s：20 m/s 飞 ' +
+            travelSlow.toFixed(1) + ' m，30 m/s 飞 ' + travelFast.toFixed(1) + ' m'
+          );
+        });
+
+        const passed = items.filter(function (item) { return item.ok; }).length;
+        return { passed: passed, total: items.length, items: items };
+      }
+
+      root.AirdropPhysics = Object.freeze({
+        P: P,
+        TARGETS: TARGETS,
+        fallTime: fallTime,
+        altitudeAt: altitudeAt,
+        horizontalAt: horizontalAt,
+        planeXAt: planeXAt,
+        boatXAt: boatXAt,
+        targetPlaneAltitude: targetPlaneAltitude,
+        targetHalfWidth: targetHalfWidth,
+        targetCenterAt: targetCenterAt,
+        directionOf: directionOf,
+        simulateDrop: simulateDrop,
+        releaseSolution: releaseSolution,
+        fitCamera: fitCamera,
+        formatError: formatError,
+        runPhysicsTests: runPhysicsTests
+      });
+    })(typeof window !== 'undefined' ? window : globalThis);
+  </script>
+  <script id="game-main">
+    (function () {
+      'use strict';
+
+      const Physics = window.AirdropPhysics;
+      const P = Physics.P;
+      const TARGETS = Physics.TARGETS;
+      const TAU = Math.PI * 2;
+      const FONT = '"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
+      const MONO = '"Cascadia Mono","Consolas","SFMono-Regular",monospace';
+      const COLORS = {
+        ink: '#173d44',
+        inkSoft: 'rgba(23,61,68,.68)',
+        coral: '#e5674a',
+        coralDark: '#bf4833',
+        amber: '#efb64a',
+        cream: '#fff5df',
+        blue: '#3f7188',
+        teal: '#1f8a76'
+      };
+
+      const HOUSES = [
+        { x: 2, w: 28, top: 7.2, wall: '#efd8b5', roof: '#c9644b' },
+        { x: 34, w: 30, top: 8.5, wall: '#ead0a7', roof: '#b95845' },
+        { x: 68, w: 28, top: 6.8, wall: '#d9dfc4', roof: '#d17457' },
+        { x: 100, w: 30, top: 8.8, wall: '#f0c9b5', roof: '#b95442' },
+        { x: 134, w: 25, top: 7.4, wall: '#e8d3ad', roof: '#cf6d52' },
+        { x: 163, w: 34, top: 10, type: 'clinic', wall: '#f7ead0', roof: '#d85c43' },
+        { x: 201, w: 28, top: 7.6, wall: '#cfdccf', roof: '#bc5b45' },
+        { x: 233, w: 30, top: 8.8, wall: '#f1d5b5', roof: '#cb684e' },
+        { x: 267, w: 28, top: 7.2, wall: '#ead0a9', roof: '#b55442' },
+        { x: 299, w: 30, top: 8.4, wall: '#e3c3b0', roof: '#d27457' },
+        { x: 333, w: 30, top: 7.8, wall: '#e8d6b5', roof: '#c15e48' },
+        { x: 367, w: 30, top: 8.8, wall: '#cfdccb', roof: '#c6674d' },
+        { x: 401, w: 27, top: 7.4, wall: '#f0cbb8', roof: '#b95643' }
+      ];
+
+      const dom = {};
+      const view = { w: 0, h: 0, dpr: 1 };
+      let canvasContext = null;
+      let lastFrameTime = 0;
+
+      function baseCamera() {
+        return { x: 0, viewW: P.VIEW_WIDTH };
+      }
+
+      const state = {
+        phase: 'ready',
+        target: 'roof',
+        altitude: P.ALT_DEFAULT,
+        planeSpeed: P.SPEED_DEFAULT,
+        slowMotion: false,
+        worldTime: 0,
+        tau: 0,
+        replayTau: 0,
+        replayDone: false,
+        resultVisualT: 0,
+        attempt: null,
+        previousAttempt: null,
+        camera: baseCamera(),
+        cameraTarget: baseCamera(),
+        testMode: false
+      };
+
+      function cacheDom() {
+        const ids = [
+          'scene', 'canvasShell', 'stageCard', 'statusPill', 'statusPillText',
+          'hudTarget', 'hudConfig', 'hudClock', 'stageBanner', 'statusTitle',
+          'statusSub', 'primaryBtn', 'secondaryBtn', 'targetRoof', 'targetBoat',
+          'altSlider', 'altValue', 'speedSlider', 'speedValue', 'fallTimeReadout',
+          'horizontalReadout', 'slowToggle', 'clearCompareBtn', 'currentSummary',
+          'previousSummary', 'compareNote', 'physicsDetails', 'runTestsBtn',
+          'testSummary', 'testList', 'selfTestOutput'
+        ];
+        ids.forEach(function (id) {
+          dom[id] = document.getElementById(id);
+        });
+        canvasContext = dom.scene.getContext('2d');
+      }
+
+      function resetRuntime() {
+        state.worldTime = 0;
+        state.tau = 0;
+        state.replayTau = 0;
+        state.replayDone = false;
+        state.resultVisualT = 0;
+        state.camera = baseCamera();
+        state.cameraTarget = baseCamera();
+      }
+
+      function getTimeScale() {
+        if (state.phase === 'flying' || state.phase === 'falling') {
+          return state.slowMotion ? P.SLOW_RATE : 1;
+        }
+        if (state.phase === 'replay') {
+          return state.slowMotion ? 0.25 : P.REPLAY_RATE;
+        }
+        return 1;
+      }
+
+      function startFlight() {
+        if (state.phase === 'flying' || state.phase === 'falling') return false;
+        if (
+          state.phase !== 'ready' &&
+          state.phase !== 'missed' &&
+          state.phase !== 'result' &&
+          state.phase !== 'replay'
+        ) {
+          return false;
+        }
+        if (state.attempt && state.attempt.complete) {
+          state.previousAttempt = state.attempt;
+        }
+        state.attempt = null;
+        state.phase = 'flying';
+        resetRuntime();
+        syncUI();
+        return true;
+      }
+
+      function dropBox() {
+        if (state.phase !== 'flying') return false;
+        const planeX = Physics.planeXAt(state.worldTime, state.planeSpeed);
+        if (planeX < 2) return false;
+        const attempt = Physics.simulateDrop({
+          targetType: state.target,
+          altitude: state.altitude,
+          planeSpeed: state.planeSpeed,
+          dropTime: state.worldTime
+        });
+        state.attempt = attempt;
+        state.tau = 0;
+        state.resultVisualT = 0;
+        state.phase = 'falling';
+        state.worldTime = attempt.dropTime;
+        state.cameraTarget = Physics.fitCamera(attempt);
+        syncUI();
+        return true;
+      }
+
+      function finalizeAttempt() {
+        const attempt = state.attempt;
+        if (!attempt) return;
+        attempt.complete = true;
+        attempt.freezeTime = attempt.dropTime + attempt.tHit;
+        state.tau = attempt.tHit;
+        state.worldTime = attempt.freezeTime;
+        state.phase = 'result';
+        state.resultVisualT = 0;
+        state.cameraTarget = Physics.fitCamera(attempt);
+        syncUI();
+      }
+
+      function advanceSimulation(dtSim) {
+        if (!Number.isFinite(dtSim) || dtSim <= 0) return;
+
+        if (state.phase === 'flying') {
+          state.worldTime += dtSim;
+          if (Physics.planeXAt(state.worldTime, state.planeSpeed) >= P.FLIGHT_END_X) {
+            state.worldTime = (P.FLIGHT_END_X - P.START_X) / state.planeSpeed;
+            state.phase = 'missed';
+            state.cameraTarget = baseCamera();
+            syncUI();
+          }
+          return;
+        }
+
+        if (state.phase === 'falling' && state.attempt) {
+          state.tau = Math.min(state.tau + dtSim, state.attempt.tHit);
+          state.worldTime = state.attempt.dropTime + state.tau;
+          if (state.tau >= state.attempt.tHit - 1e-10) {
+            state.tau = state.attempt.tHit;
+            finalizeAttempt();
+          }
+          return;
+        }
+
+        if (state.phase === 'replay' && state.attempt && !state.replayDone) {
+          state.replayTau = Math.min(state.replayTau + dtSim, state.attempt.tHit);
+          state.worldTime = state.attempt.dropTime + state.replayTau;
+          if (state.replayTau >= state.attempt.tHit - 1e-10) {
+            state.replayTau = state.attempt.tHit;
+            state.worldTime = state.attempt.freezeTime;
+            state.replayDone = true;
+            syncUI();
+          }
+          return;
+        }
+
+        if (state.phase === 'result') {
+          state.resultVisualT += dtSim;
+        }
+      }
+
+      function startReplay() {
+        if (state.phase !== 'result' || !state.attempt || !state.attempt.complete) {
+          return false;
+        }
+        state.phase = 'replay';
+        state.replayTau = 0;
+        state.replayDone = false;
+        state.worldTime = state.attempt.dropTime;
+        state.camera = Physics.fitCamera(state.attempt);
+        state.cameraTarget = Physics.fitCamera(state.attempt);
+        syncUI();
+        return true;
+      }
+
+      function stopReplay() {
+        if (state.phase !== 'replay' || !state.attempt) return false;
+        state.phase = 'result';
+        state.replayDone = false;
+        state.replayTau = 0;
+        state.worldTime = state.attempt.freezeTime;
+        state.resultVisualT = 1;
+        state.cameraTarget = Physics.fitCamera(state.attempt);
+        syncUI();
+        return true;
+      }
+
+      function setTarget(target) {
+        if (!TARGETS[target] || target === state.target) return false;
+        if (state.attempt && state.attempt.complete) {
+          state.previousAttempt = state.attempt;
+        }
+        state.target = target;
+        state.attempt = null;
+        state.phase = 'ready';
+        resetRuntime();
+        syncUI();
+        return true;
+      }
+
+      function onSettingInput(key, rawValue) {
+        if (
+          state.phase === 'flying' ||
+          state.phase === 'falling' ||
+          state.phase === 'replay'
+        ) {
+          return false;
+        }
+        const value = Number(rawValue);
+        if (!Number.isFinite(value)) return false;
+        if (key === 'altitude') {
+          state.altitude = Math.max(P.ALT_MIN, Math.min(P.ALT_MAX, Math.round(value)));
+        } else if (key === 'planeSpeed') {
+          state.planeSpeed = Math.max(P.SPEED_MIN, Math.min(P.SPEED_MAX, Math.round(value)));
+        } else {
+          return false;
+        }
+        if (state.phase !== 'ready') {
+          if (state.attempt && state.attempt.complete) {
+            state.previousAttempt = state.attempt;
+          }
+          state.attempt = null;
+          state.phase = 'ready';
+          resetRuntime();
+        }
+        syncUI();
+        return true;
+      }
+
+      function setSlowMotion(enabled) {
+        state.slowMotion = Boolean(enabled);
+        syncUI();
+      }
+
+      function clearComparison() {
+        state.previousAttempt = null;
+        syncUI();
+      }
+
+      function setRangeFill(input) {
+        const min = Number(input.min);
+        const max = Number(input.max);
+        const value = Number(input.value);
+        const percent = max > min ? ((value - min) / (max - min)) * 100 : 0;
+        input.style.setProperty('--fill', percent.toFixed(1) + '%');
+      }
+
+      function attemptOutcome(attempt) {
+        const error = Physics.formatError(attempt.signedError);
+        if (attempt.hit) {
+          return {
+            tag: '<span class="result-tag hit">命中</span>',
+            main: error.abs < 0.35
+              ? '正中靶心'
+              : '命中 · 偏' + error.direction + ' ' + error.abs.toFixed(1) + ' m',
+            short: error.abs < 0.35
+              ? '正中靶心'
+              : '命中（偏' + error.direction + ' ' + error.abs.toFixed(1) + ' m）'
+          };
+        }
+        return {
+          tag: '<span class="result-tag miss">未命中</span>',
+          main: '偏' + error.direction + ' ' + error.abs.toFixed(1) + ' m',
+          short: '偏' + error.direction + ' ' + error.abs.toFixed(1) + ' m'
+        };
+      }
+
+      function renderSummaries() {
+        const attempt = state.attempt;
+        const previous = state.previousAttempt;
+
+        if (state.phase === 'flying') {
+          dom.currentSummary.innerHTML =
+            '<div class="summary-label">本次 · 飞行中</div>' +
+            '<div class="summary-main">等一个松手时机</div>' +
+            '<div class="summary-meta">高 ' + state.altitude + ' m · 速 ' +
+            state.planeSpeed + ' m/s · 点击画面或按空格投放</div>';
+        } else if (state.phase === 'falling' && attempt) {
+          dom.currentSummary.innerHTML =
+            '<div class="summary-label">本次 · 下落中</div>' +
+            '<div class="summary-main">离目标平面还有 ' +
+            Math.max(0, attempt.tHit - state.tau).toFixed(2) + ' s</div>' +
+            '<div class="summary-meta">高 ' + attempt.altitude + ' m · 速 ' +
+            attempt.planeSpeed + ' m/s · 水平速度保持 ' + attempt.planeSpeed + ' m/s</div>';
+        } else if (attempt && attempt.complete) {
+          const outcome = attemptOutcome(attempt);
+          dom.currentSummary.innerHTML =
+            '<div class="summary-label"><span>本次 · ' +
+            TARGETS[attempt.targetType].label + '</span>' + outcome.tag + '</div>' +
+            '<div class="summary-main">' + outcome.main + '</div>' +
+            '<div class="summary-meta">高 ' + attempt.altitude + ' m · 速 ' +
+            attempt.planeSpeed + ' m/s · 下落 ' + attempt.tHit.toFixed(2) +
+            ' s · 水平飞 ' + attempt.horizontalTravel.toFixed(1) + ' m</div>';
+        } else {
+          dom.currentSummary.innerHTML =
+            '<div class="summary-label">本次</div>' +
+            '<div class="summary-main">等待投放</div>' +
+            '<div class="summary-meta">投完后，落点、差几米和飞行数据会留在这里。</div>';
+        }
+
+        if (previous) {
+          const outcome = attemptOutcome(previous);
+          dom.previousSummary.innerHTML =
+            '<div class="summary-label"><span>上次 · ' +
+            TARGETS[previous.targetType].label + '</span>' + outcome.tag + '</div>' +
+            '<div class="summary-main">' + outcome.main + '</div>' +
+            '<div class="summary-meta">高 ' + previous.altitude + ' m · 速 ' +
+            previous.planeSpeed + ' m/s · 水平飞 ' +
+            previous.horizontalTravel.toFixed(1) + ' m</div>';
+        } else {
+          dom.previousSummary.innerHTML =
+            '<div class="summary-label">上次对照</div>' +
+            '<div class="summary-main">还没有上次</div>' +
+            '<div class="summary-meta">下一次起飞会自动保留这一投的蓝色虚线轨迹。</div>';
+        }
+
+        if (attempt && attempt.complete && previous) {
+          const diff = Math.abs(previous.signedError) - Math.abs(attempt.signedError);
+          let text;
+          if (diff > 0.05) {
+            text = '比上次靠近 ' + diff.toFixed(1) + ' 米。';
+          } else if (diff < -0.05) {
+            text = '比上次多偏 ' + Math.abs(diff).toFixed(1) + ' 米。';
+          } else {
+            text = '和上次几乎一样准。';
+          }
+          if (previous.targetType !== attempt.targetType) {
+            text += ' 这次换了目标。';
+          }
+          dom.compareNote.textContent = text;
+          dom.compareNote.hidden = false;
+        } else if (previous) {
+          dom.compareNote.textContent = '蓝色虚线是上次轨迹，本次起飞后仍会保留。';
+          dom.compareNote.hidden = false;
+        } else {
+          dom.compareNote.hidden = true;
+        }
+
+        dom.clearCompareBtn.disabled = !previous;
+      }
+
+      function describeResult(attempt) {
+        const error = Physics.formatError(attempt.signedError);
+        const targetName = attempt.targetType === 'roof' ? '屋顶' : '船';
+        const planeName = attempt.targetType === 'roof' ? '屋顶靶面' : '船面';
+        if (attempt.hit) {
+          if (error.abs < 0.35) {
+            return {
+              pill: '命中',
+              title: '正中靶心！',
+              sub: '到' + planeName + '那一刻，药箱正压靶心，稳稳落在' + targetName + '上。'
+            };
+          }
+          return {
+            pill: '命中',
+            title: '命中！偏' + error.direction + ' ' + error.abs.toFixed(1) + ' 米',
+            sub: '到' + planeName + '那一刻，药箱在靶心' + error.direction + '侧 ' +
+              error.abs.toFixed(1) + ' 米，仍在 ' + attempt.halfWidth + ' 米半宽内。'
+          };
+        }
+        const advice = error.direction === '右'
+          ? '松手再早一点试试。'
+          : error.direction === '左'
+            ? '松手再晚一点试试。'
+            : '再试一次。';
+        return {
+          pill: '未命中',
+          title: '偏' + error.direction + ' ' + error.abs.toFixed(1) + ' 米',
+          sub: '到' + planeName + '那一刻，药箱落在' + targetName + '中心' +
+            error.direction + '侧 ' + error.abs.toFixed(1) + ' 米。' + advice
+        };
+      }
+
+      function updateLiveHud() {
+        const cfgAlt = state.altitude;
+        const cfgSpeed = state.planeSpeed;
+        dom.hudTarget.textContent = state.target === 'roof'
+          ? '目标 · 屋顶'
+          : '目标 · 匀速船（6 m/s ←）';
+        dom.hudConfig.textContent = '高度 ' + cfgAlt + ' m · 速度 ' + cfgSpeed + ' m/s';
+
+        if (state.phase === 'flying') {
+          dom.hudClock.textContent = 't = ' + state.worldTime.toFixed(2) + ' s';
+        } else if (state.phase === 'falling' && state.attempt) {
+          dom.hudClock.textContent = '离机后 ' + state.tau.toFixed(2) + ' / ' +
+            state.attempt.tHit.toFixed(2) + ' s';
+        } else if (state.phase === 'result' && state.attempt) {
+          dom.hudClock.textContent = '判定时刻 t = ' +
+            (state.attempt.dropTime + state.attempt.tHit).toFixed(2) + ' s';
+        } else if (state.phase === 'replay' && state.attempt) {
+          dom.hudClock.textContent = '回放 ' + state.replayTau.toFixed(2) + ' / ' +
+            state.attempt.tHit.toFixed(2) + ' s';
+        } else if (state.phase === 'missed') {
+          dom.hudClock.textContent = 't = ' + state.worldTime.toFixed(2) + ' s';
+        } else {
+          dom.hudClock.textContent = 't = 0.0 s';
+        }
+      }
+
+      function syncUI() {
+        const attempt = state.attempt;
+        const locked = state.phase === 'flying' ||
+          state.phase === 'falling' ||
+          state.phase === 'replay';
+
+        dom.altSlider.value = String(state.altitude);
+        dom.speedSlider.value = String(state.planeSpeed);
+        setRangeFill(dom.altSlider);
+        setRangeFill(dom.speedSlider);
+        dom.altSlider.disabled = locked;
+        dom.speedSlider.disabled = locked;
+        dom.altValue.textContent = state.altitude + ' m';
+        dom.speedValue.textContent = state.planeSpeed + ' m/s';
+        dom.fallTimeReadout.textContent =
+          Physics.fallTime(state.altitude, Physics.targetPlaneAltitude(state.target)).toFixed(2) + ' s';
+        dom.horizontalReadout.textContent = state.planeSpeed + ' m/s';
+
+        dom.targetRoof.classList.toggle('is-active', state.target === 'roof');
+        dom.targetBoat.classList.toggle('is-active', state.target === 'boat');
+        dom.targetRoof.setAttribute('aria-pressed', state.target === 'roof' ? 'true' : 'false');
+        dom.targetBoat.setAttribute('aria-pressed', state.target === 'boat' ? 'true' : 'false');
+        dom.slowToggle.checked = state.slowMotion;
+
+        let pill = '准备起飞';
+        let title = '先调高度和速度，再起飞';
+        let sub = '飞机进场后，点击画面或按空格投放。无空气阻力，g = 9.8 m/s²。';
+        let banner = '调好高度和速度，点「起飞」';
+        let primary = '起飞';
+        let secondary = '';
+        let showSecondary = false;
+        let primaryDisabled = false;
+
+        if (state.phase === 'flying') {
+          pill = '飞行中';
+          title = '飞机正在匀速进场';
+          sub = '看准时机，点击画面或按空格投放；离机后水平速度仍是 ' +
+            state.planeSpeed + ' m/s。';
+          banner = '点击画面或按空格投放';
+          primary = '投放药箱';
+        } else if (state.phase === 'falling' && attempt) {
+          pill = '药箱下落';
+          title = '药箱正在下落…';
+          sub = '离机后不再受水平力，水平速度保持 ' + attempt.planeSpeed +
+            ' m/s，竖直方向只受 g = 9.8 m/s² 的重力。';
+          banner = '已松手 · 水平速度保持 ' + attempt.planeSpeed + ' m/s';
+          primary = '正在下落';
+          primaryDisabled = true;
+        } else if (state.phase === 'result' && attempt) {
+          const result = describeResult(attempt);
+          pill = result.pill;
+          title = result.title;
+          sub = result.sub;
+          banner = '蓝色虚线是上次 · 这一投随时可回放';
+          primary = '再飞一次';
+          secondary = '慢放回放';
+          showSecondary = true;
+        } else if (state.phase === 'missed') {
+          pill = '飞过了';
+          title = '这一趟没松手';
+          sub = '飞机已经飞出画面，没投出药箱。点「再飞一次」马上重来。';
+          banner = '这次没投 · 点「再飞一次」';
+          primary = '再飞一次';
+        } else if (state.phase === 'replay' && attempt) {
+          const replayRate = getTimeScale();
+          pill = '慢放回放';
+          title = '回放：看药箱怎样向前飞';
+          sub = '慢放 ' + replayRate.toFixed(2).replace(/0$/, '') +
+            '×，药箱水平速度始终是 ' + attempt.planeSpeed + ' m/s，和飞机一样。';
+          banner = state.replayDone
+            ? '回放停住 · 飞机仍在药箱正上方'
+            : '慢放回放 · 注意药箱一直向右飞';
+          primary = '再飞一次';
+          secondary = '结束回放';
+          showSecondary = true;
+        }
+
+        dom.statusPill.dataset.phase =
+          state.phase === 'result' && attempt ? (attempt.hit ? 'result' : 'miss') : state.phase;
+        dom.statusPillText.textContent = pill;
+        dom.statusTitle.textContent = title;
+        dom.statusSub.textContent = sub;
+        dom.stageBanner.textContent = banner;
+        dom.primaryBtn.textContent = primary;
+        dom.primaryBtn.disabled = primaryDisabled;
+        dom.secondaryBtn.hidden = !showSecondary;
+        dom.secondaryBtn.textContent = secondary;
+        dom.canvasShell.dataset.phase = state.phase;
+        dom.stageCard.dataset.phase = state.phase;
+
+        renderSummaries();
+        updateLiveHud();
+      }
+
+      function handlePrimary() {
+        if (state.phase === 'ready' || state.phase === 'missed' ||
+            state.phase === 'result' || state.phase === 'replay') {
+          startFlight();
+        } else if (state.phase === 'flying') {
+          dropBox();
+        }
+      }
+
+      function handleSecondary() {
+        if (state.phase === 'result') {
+          startReplay();
+        } else if (state.phase === 'replay') {
+          stopReplay();
+        }
+      }
+
+      function blurAfterPointer(element) {
+        element.addEventListener('pointerup', function () {
+          window.setTimeout(function () {
+            element.blur();
+          }, 0);
+        });
+      }
+
+      function bindEvents() {
+        dom.primaryBtn.addEventListener('click', function () {
+          handlePrimary();
+        });
+        dom.secondaryBtn.addEventListener('click', function () {
+          handleSecondary();
+        });
+        blurAfterPointer(dom.primaryBtn);
+        blurAfterPointer(dom.secondaryBtn);
+
+        [dom.targetRoof, dom.targetBoat].forEach(function (button) {
+          button.addEventListener('click', function () {
+            setTarget(button.dataset.target);
+          });
+          blurAfterPointer(button);
+        });
+
+        dom.altSlider.addEventListener('input', function () {
+          onSettingInput('altitude', dom.altSlider.value);
+        });
+        dom.speedSlider.addEventListener('input', function () {
+          onSettingInput('planeSpeed', dom.speedSlider.value);
+        });
+        blurAfterPointer(dom.altSlider);
+        blurAfterPointer(dom.speedSlider);
+
+        dom.slowToggle.addEventListener('change', function () {
+          setSlowMotion(dom.slowToggle.checked);
+        });
+        dom.clearCompareBtn.addEventListener('click', function (event) {
+          clearComparison();
+          if (event && event.currentTarget) event.currentTarget.blur();
+        });
+        dom.runTestsBtn.addEventListener('click', function () {
+          runSelfTests();
+        });
+
+        dom.scene.addEventListener('pointerdown', function (event) {
+          if (state.phase === 'flying') {
+            event.preventDefault();
+            dom.scene.focus({ preventScroll: true });
+            dropBox();
+          }
+        });
+
+        window.addEventListener('keydown', function (event) {
+          if (event.code !== 'Space' && event.key !== ' ') return;
+          const target = event.target;
+          const tag = target && target.tagName ? target.tagName : '';
+          if (tag === 'BUTTON' || tag === 'SUMMARY' || tag === 'A') return;
+          if (tag === 'INPUT' && target.type !== 'range') return;
+          event.preventDefault();
+          if (event.repeat) return;
+          if (state.phase === 'flying') {
+            dropBox();
+          } else if (
+            state.phase === 'ready' ||
+            state.phase === 'result' ||
+            state.phase === 'missed'
+          ) {
+            startFlight();
+          } else if (state.phase === 'replay') {
+            stopReplay();
+          }
+        });
+      }
+
+      function roundRectPath(ctx, x, y, width, height, radius) {
+        const r = Math.max(0, Math.min(radius, Math.abs(width) / 2, Math.abs(height) / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + width, y, x + width, y + height, r);
+        ctx.arcTo(x + width, y + height, x, y + height, r);
+        ctx.arcTo(x, y + height, x, y, r);
+        ctx.arcTo(x, y, x + width, y, r);
+        ctx.closePath();
+      }
+
+      function drawPill(ctx, text, x, y, options) {
+        const opts = options || {};
+        const size = opts.size || 11;
+        const weight = opts.weight || 700;
+        const font = opts.font || FONT;
+        const padX = opts.padX == null ? 7 : opts.padX;
+        const padY = opts.padY == null ? 4 : opts.padY;
+        const bg = opts.bg || 'rgba(255,250,240,.92)';
+        const fg = opts.fg || COLORS.ink;
+        const border = opts.border === undefined ? 'rgba(23,61,68,.16)' : opts.border;
+        const align = opts.align || 'center';
+
+        ctx.save();
+        ctx.font = weight + ' ' + size + 'px ' + font;
+        const textWidth = ctx.measureText(text).width;
+        const width = textWidth + padX * 2;
+        const height = size + padY * 2 + 1;
+        let left = x - width / 2;
+        if (align === 'left') left = x;
+        if (align === 'right') left = x - width;
+        left = Math.max(5, Math.min(ctx.canvas.width / view.dpr - width - 5, left));
+        roundRectPath(ctx, left, y - height / 2, width, height, height / 2);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        if (border && border !== 'transparent') {
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, left + padX, y + 0.5);
+        ctx.restore();
+        return { left: left, width: width, height: height };
+      }
+
+      function resizeCanvas() {
+        const rect = dom.canvasShell.getBoundingClientRect();
+        const cssWidth = Math.max(260, rect.width);
+        const cssHeight = Math.max(260, rect.height);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const pixelWidth = Math.round(cssWidth * dpr);
+        const pixelHeight = Math.round(cssHeight * dpr);
+        if (dom.scene.width !== pixelWidth || dom.scene.height !== pixelHeight) {
+          dom.scene.width = pixelWidth;
+          dom.scene.height = pixelHeight;
+        }
+        view.w = cssWidth;
+        view.h = cssHeight;
+        view.dpr = dpr;
+      }
+
+      function makeLayout() {
+        const w = view.w;
+        const h = view.h;
+        const padX = Math.max(10, w * 0.018);
+        const waterY = h * (w < 520 ? 0.69 : 0.70);
+        const skyMargin = Math.max(34, h * 0.105);
+        const altScale = (waterY - skyMargin) / 78;
+        const plotW = w - padX * 2;
+        const viewW = Math.max(100, state.camera.viewW);
+        const pxPerM = plotW / viewW;
+        return {
+          w: w,
+          h: h,
+          padX: padX,
+          plotW: plotW,
+          waterY: waterY,
+          skyMargin: skyMargin,
+          altScale: altScale,
+          pxPerM: pxPerM,
+          camX: state.camera.x,
+          viewW: viewW,
+          xToPx: function (worldX) {
+            return padX + (worldX - state.camera.x) * pxPerM;
+          },
+          altToY: function (altitude) {
+            return waterY - altitude * altScale;
+          }
+        };
+      }
+
+      function sunScreenX(layout) {
+        return layout.w * 0.81 - state.camera.x * 0.10;
+      }
+
+      function drawCloud(ctx, x, y, scale, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = 'rgba(255,250,239,' + alpha + ')';
+        ctx.beginPath();
+        ctx.ellipse(-24, 5, 30, 10, 0, 0, TAU);
+        ctx.ellipse(-8, -1, 22, 14, 0, 0, TAU);
+        ctx.ellipse(14, 2, 26, 11, 0, 0, TAU);
+        ctx.ellipse(33, 6, 21, 8, 0, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSky(ctx, layout, realTime) {
+        const w = layout.w;
+        const h = layout.h;
+        const sky = ctx.createLinearGradient(0, 0, 0, layout.waterY);
+        sky.addColorStop(0, '#86c7ce');
+        sky.addColorStop(0.54, '#c4e0d8');
+        sky.addColorStop(1, '#f8e3c0');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        const sx = sunScreenX(layout);
+        const sy = h * 0.19;
+        const sunRadius = Math.min(88, w * 0.125);
+        const glow = ctx.createRadialGradient(sx, sy, 4, sx, sy, sunRadius);
+        glow.addColorStop(0, 'rgba(255,246,211,.96)');
+        glow.addColorStop(0.35, 'rgba(255,231,176,.38)');
+        glow.addColorStop(1, 'rgba(255,231,176,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sunRadius, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = '#fff0c4';
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.min(25, w * 0.04), 0, TAU);
+        ctx.fill();
+
+        const cloudDefs = [
+          { x: 0.12, y: 0.17, s: 0.88, speed: 2.0 },
+          { x: 0.49, y: 0.105, s: 0.62, speed: 1.35 },
+          { x: 0.91, y: 0.235, s: 0.72, speed: 1.7 }
+        ];
+        cloudDefs.forEach(function (cloud) {
+          const span = w + 190;
+          const cx = ((cloud.x * w + realTime * cloud.speed - state.camera.x * 0.25) % span + span) % span - 95;
+          drawCloud(ctx, cx, cloud.y * h, cloud.s * Math.max(0.72, Math.min(1.05, w / 820)), 0.52);
+        });
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(23,61,68,.48)';
+        ctx.lineWidth = 1.15;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 4; i += 1) {
+          const gx = ((w * (0.18 + i * 0.19) + Math.sin(realTime * 0.35 + i) * 15 - state.camera.x * 0.35) % (w + 80) + (w + 80)) % (w + 80) - 40;
+          const gy = h * (0.26 + (i % 2) * 0.045) + Math.sin(realTime * 0.8 + i * 1.4) * 3;
+          const wing = 4.5 + (i % 2) * 1.2;
+          ctx.beginPath();
+          ctx.moveTo(gx - wing, gy - 1.5);
+          ctx.quadraticCurveTo(gx - wing * 0.4, gy - 3.5, gx, gy);
+          ctx.quadraticCurveTo(gx + wing * 0.4, gy - 3.5, gx + wing, gy - 1.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawFarCoast(ctx, layout, realTime) {
+        const w = layout.w;
+        const horizonY = layout.altToY(10.8);
+        const seaGrad = ctx.createLinearGradient(0, horizonY, 0, layout.waterY);
+        seaGrad.addColorStop(0, '#85c3c3');
+        seaGrad.addColorStop(1, '#4c9da9');
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, horizonY, w, layout.waterY - horizonY + 2);
+
+        const scale = Math.max(0.72, Math.min(1.12, w / 880));
+        const shift = -(state.camera.x / P.VIEW_WIDTH) * w * 0.30;
+        ctx.save();
+        ctx.translate(shift, 0);
+
+        ctx.fillStyle = 'rgba(92,154,157,.62)';
+        ctx.beginPath();
+        ctx.moveTo(-0.14 * w, horizonY + 1);
+        ctx.quadraticCurveTo(0.02 * w, horizonY - 25 * scale, 0.13 * w, horizonY - 15 * scale);
+        ctx.quadraticCurveTo(0.24 * w, horizonY - 30 * scale, 0.37 * w, horizonY + 1);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(78,143,149,.58)';
+        ctx.beginPath();
+        ctx.moveTo(0.61 * w, horizonY + 1);
+        ctx.quadraticCurveTo(0.75 * w, horizonY - 23 * scale, 0.86 * w, horizonY - 13 * scale);
+        ctx.quadraticCurveTo(0.97 * w, horizonY - 27 * scale, 1.12 * w, horizonY + 1);
+        ctx.closePath();
+        ctx.fill();
+
+        const lx = 0.225 * w;
+        const base = horizonY + 1;
+        const top = horizonY - 58 * scale;
+        ctx.fillStyle = 'rgba(248,238,217,.9)';
+        ctx.beginPath();
+        ctx.moveTo(lx - 4 * scale, base);
+        ctx.lineTo(lx - 2.5 * scale, top + 8 * scale);
+        ctx.lineTo(lx + 2.5 * scale, top + 8 * scale);
+        ctx.lineTo(lx + 4 * scale, base);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(213,89,65,.84)';
+        ctx.fillRect(lx - 3.2 * scale, top + 25 * scale, 6.4 * scale, 7 * scale);
+        ctx.fillStyle = 'rgba(23,61,68,.72)';
+        ctx.fillRect(lx - 4.5 * scale, top + 3 * scale, 9 * scale, 6 * scale);
+        ctx.beginPath();
+        ctx.moveTo(lx - 5.2 * scale, top + 3 * scale);
+        ctx.lineTo(lx, top - 3 * scale);
+        ctx.lineTo(lx + 5.2 * scale, top + 3 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,232,163,.62)';
+        ctx.beginPath();
+        ctx.arc(lx, top + 8 * scale, 4 * scale, 0, TAU);
+        ctx.fill();
+
+        for (let i = 0; i < 3; i += 1) {
+          const sx = (0.43 + i * 0.2) * w + Math.sin(realTime * 0.18 + i) * 6;
+          const sy = horizonY + 11 * scale + i * 4;
+          ctx.fillStyle = 'rgba(255,248,232,.78)';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 14 * scale);
+          ctx.lineTo(sx + 8 * scale, sy - 2 * scale);
+          ctx.lineTo(sx - 1 * scale, sy - 2 * scale);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(23,61,68,.42)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(sx - 4 * scale, sy);
+          ctx.lineTo(sx + 9 * scale, sy);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,248,227,.32)';
+        for (let i = 0; i < 11; i += 1) {
+          const gx = ((w * (0.1 + i * 0.073) + Math.sin(realTime * 0.5 + i) * 9 - state.camera.x * 0.2) % (w + 40) + (w + 40)) % (w + 40) - 20;
+          const gy = horizonY + 4 + i * 3.1 * scale;
+          ctx.fillRect(gx, gy, 12 + (i * 7) % 25, 1.15);
+        }
+        ctx.restore();
+      }
+
+      function drawWindow(ctx, cx, cy, width, height, glow) {
+        const w = Math.max(3, width);
+        const h = Math.max(3, height);
+        ctx.save();
+        ctx.fillStyle = glow ? '#f5c36a' : '#73adb2';
+        roundRectPath(ctx, cx - w / 2, cy - h / 2, w, h, Math.min(2, w * 0.22));
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(23,61,68,.72)';
+        ctx.lineWidth = Math.max(0.9, Math.min(1.4, w * 0.14));
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - h / 2);
+        ctx.lineTo(cx, cy + h / 2);
+        ctx.moveTo(cx - w / 2, cy);
+        ctx.lineTo(cx + w / 2, cy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDoor(ctx, cx, bottomY, width, height) {
+        const w = Math.max(4, width);
+        const h = Math.max(6, height);
+        const left = cx - w / 2;
+        const top = bottomY - h;
+        ctx.save();
+        roundRectPath(ctx, left, top, w, h, Math.min(3, w * 0.24));
+        ctx.fillStyle = '#7c513f';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(23,61,68,.68)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.fillStyle = COLORS.amber;
+        ctx.beginPath();
+        ctx.arc(cx + w * 0.22, top + h * 0.55, Math.max(1, w * 0.07), 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawClinic(ctx, layout, house, left, right, topY, ridgeY, realTime) {
+        const width = right - left;
+        const height = layout.waterY - topY;
+        const pxPerM = layout.pxPerM;
+        const altScale = layout.altScale;
+        const centerX = layout.xToPx(P.ROOF_X);
+
+        ctx.fillStyle = 'rgba(229,103,74,.46)';
+        const pilaster = Math.max(2, 1.1 * pxPerM);
+        ctx.fillRect(left, topY, pilaster, height);
+        ctx.fillRect(right - pilaster, topY, pilaster, height);
+
+        const winW = 3.0 * pxPerM;
+        const winH = 2.35 * altScale;
+        const winY = layout.altToY(1.75 + 2.35 / 2);
+        [6.1, 10.1, 23.9, 27.9].forEach(function (offset, index) {
+          drawWindow(
+            ctx,
+            layout.xToPx(house.x + offset),
+            winY,
+            winW,
+            winH,
+            index === 1 || index === 2
+          );
+        });
+
+        const doorW = 4.7 * pxPerM;
+        const doorH = 3.05 * altScale;
+        drawDoor(ctx, centerX, layout.waterY - 2, doorW, doorH);
+
+        const signSize = Math.max(15, 4.1 * pxPerM);
+        const signY = layout.altToY(7.05);
+        roundRectPath(ctx, centerX - signSize / 2, signY - signSize / 2, signSize, signSize, Math.min(4, signSize * 0.2));
+        ctx.fillStyle = COLORS.coral;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,249,235,.85)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.fillStyle = '#fff8e8';
+        const arm = signSize * 0.2;
+        ctx.fillRect(centerX - arm, signY - signSize * 0.28, arm * 2, signSize * 0.56);
+        ctx.fillRect(centerX - signSize * 0.28, signY - arm, signSize * 0.56, arm * 2);
+
+        if (pxPerM > 2.1) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(23,61,68,.74)';
+          ctx.font = '800 ' + Math.min(10, Math.max(8, pxPerM * 2.6)) + 'px ' + FONT;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('急救', centerX, layout.altToY(5.25));
+          ctx.restore();
+        }
+
+        ctx.fillStyle = COLORS.coralDark;
+        roundRectPath(ctx, left - 2, ridgeY - 2.5, width + 4, 5.5, 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,245,225,.34)';
+        ctx.fillRect(left, ridgeY - 2.2, width, 1.2);
+
+        const matX = centerX;
+        const matY = ridgeY - 2.6;
+        const rx = P.ROOF_HALF_WIDTH * pxPerM;
+        const ry = Math.max(4, Math.min(7.5, 1.9 * pxPerM));
+        const active = state.target === 'roof';
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(matX, matY, rx, ry, 0, 0, TAU);
+        ctx.fillStyle = active ? '#f3b948' : 'rgba(243,185,72,.76)';
+        ctx.fill();
+        ctx.strokeStyle = active ? COLORS.coralDark : 'rgba(103,66,45,.64)';
+        ctx.lineWidth = active ? 2 : 1.2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(matX, matY, rx * 0.64, ry * 0.58, 0, 0, TAU);
+        ctx.strokeStyle = 'rgba(255,248,226,.9)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(matX - rx * 0.25, matY);
+        ctx.lineTo(matX + rx * 0.25, matY);
+        ctx.moveTo(matX, matY - ry * 0.36);
+        ctx.lineTo(matX, matY + ry * 0.36);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawHouse(ctx, layout, house, index, realTime) {
+        const left = layout.xToPx(house.x);
+        const right = layout.xToPx(house.x + house.w);
+        if (right < -38 || left > layout.w + 38) return;
+
+        const isClinic = house.type === 'clinic';
+        const wallTopAlt = isClinic ? house.top : house.top - 3.2;
+        const topY = layout.altToY(wallTopAlt);
+        const ridgeY = layout.altToY(house.top);
+        const baseY = layout.waterY;
+        const width = right - left;
+        const height = baseY - topY;
+        const pxPerM = layout.pxPerM;
+        const altScale = layout.altScale;
+
+        ctx.fillStyle = 'rgba(17,55,62,.13)';
+        ctx.fillRect(left + 3, topY + 4, width, height + 1);
+
+        ctx.fillStyle = house.wall;
+        roundRectPath(ctx, left, topY, width, height, 2);
+        ctx.fill();
+        const shade = ctx.createLinearGradient(left, 0, right, 0);
+        shade.addColorStop(0, 'rgba(255,255,255,.14)');
+        shade.addColorStop(0.7, 'rgba(255,255,255,0)');
+        shade.addColorStop(1, 'rgba(64,39,30,.12)');
+        ctx.fillStyle = shade;
+        roundRectPath(ctx, left, topY, width, height, 2);
+        ctx.fill();
+
+        if (isClinic) {
+          drawClinic(ctx, layout, house, left, right, topY, ridgeY, realTime);
+        } else {
+          const cols = house.w >= 30 ? 3 : 2;
+          const winW = 3.25 * pxPerM;
+          const winH = 2.15 * altScale;
+          const winY = layout.altToY(1.05 + 2.15 / 2);
+          const doorCol = index % 3 === 1 ? Math.floor(cols / 2) : -1;
+          for (let c = 0; c < cols; c += 1) {
+            const cx = layout.xToPx(house.x + house.w * ((c + 0.5) / cols));
+            if (c === doorCol) {
+              drawDoor(ctx, cx, baseY - 1, 3.2 * pxPerM, 2.75 * altScale);
+            } else {
+              drawWindow(ctx, cx, winY, winW, winH, (index + c) % 4 === 0);
+            }
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(left - 4, topY + 2);
+          ctx.lineTo((left + right) / 2, ridgeY);
+          ctx.lineTo(right + 4, topY + 2);
+          ctx.lineTo(right + 4, topY + 6);
+          ctx.lineTo(left - 4, topY + 6);
+          ctx.closePath();
+          ctx.fillStyle = house.roof;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(62,35,31,.62)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(72,35,30,.27)';
+          ctx.lineWidth = 1;
+          const midX = (left + right) / 2;
+          for (let r = 0; r < 4; r += 1) {
+            const f = (r + 1) / 4.6;
+            const rowY = ridgeY + (topY - ridgeY) * f;
+            const half = (width / 2 + 3) * f;
+            ctx.beginPath();
+            ctx.moveTo(midX - half, rowY);
+            ctx.quadraticCurveTo(midX, rowY + 2.1, midX + half, rowY);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          if (index % 3 === 0) {
+            const chimneyW = Math.max(5, 3.7 * pxPerM);
+            const chimneyX = midX + width * 0.17;
+            const chimneyTop = ridgeY - Math.max(6, 2.4 * altScale);
+            ctx.fillStyle = 'rgba(108,72,57,.88)';
+            ctx.fillRect(chimneyX - chimneyW / 2, chimneyTop, chimneyW, ridgeY - chimneyTop + 6);
+            ctx.fillStyle = '#e6c9a8';
+            ctx.fillRect(chimneyX - chimneyW / 2 - 1.5, chimneyTop - 2, chimneyW + 3, 3.5);
+          }
+        }
+
+        ctx.fillStyle = 'rgba(23,61,68,.2)';
+        ctx.fillRect(left, baseY - 3, width, 3);
+      }
+
+      function drawTown(ctx, layout, realTime) {
+        HOUSES.forEach(function (house, index) {
+          drawHouse(ctx, layout, house, index, realTime);
+        });
+      }
+
+      function drawWater(ctx, layout, realTime) {
+        const w = layout.w;
+        const h = layout.h;
+        const top = layout.waterY;
+        const waterH = Math.max(1, h - top);
+        const grad = ctx.createLinearGradient(0, top, 0, h);
+        grad.addColorStop(0, '#65b6ba');
+        grad.addColorStop(0.45, '#3e97a4');
+        grad.addColorStop(1, '#226c80');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, top, w, waterH);
+        ctx.fillStyle = 'rgba(255,245,218,.25)';
+        ctx.fillRect(0, top, w, 2);
+
+        for (let wx = 6; wx < P.WORLD_WIDTH; wx += 26) {
+          const px = layout.xToPx(wx);
+          if (px < -10 || px > w + 10) continue;
+          ctx.fillStyle = 'rgba(23,61,68,.54)';
+          roundRectPath(ctx, px - 2.2, top - 2, 4.4, Math.max(8, Math.min(13, layout.altScale * 2.8)), 1.8);
+          ctx.fill();
+        }
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let row = 0; row < 6; row += 1) {
+          const y = top + 11 + row * Math.max(14, (waterH - 18) / 5);
+          const period = 56 + row * 9;
+          const shift = ((realTime * (8 + row * 1.8) - state.camera.x * layout.pxPerM * 0.25) % period + period) % period;
+          ctx.strokeStyle = 'rgba(255,250,235,' + (0.23 - row * 0.018) + ')';
+          ctx.lineWidth = 1.25;
+          for (let x = -period + shift; x < w + period; x += period * 1.65) {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.quadraticCurveTo(x + period * 0.24, y - 2.2, x + period * 0.48, y);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        const sx = sunScreenX(layout);
+        ctx.save();
+        for (let k = 0; k < 9; k += 1) {
+          const y = top + 8 + k * waterH * 0.066;
+          if (y > h - 4) break;
+          const half = 12 + k * 4 + Math.sin(realTime * 1.2 + k) * 3;
+          ctx.fillStyle = 'rgba(255,239,194,' + (0.24 * (1 - k / 10)).toFixed(3) + ')';
+          ctx.fillRect(sx - half, y, half * 2, 1.6);
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,.23)';
+        ctx.lineWidth = 1.2;
+        ctx.lineCap = 'round';
+        const span = w + 120;
+        for (let i = 0; i < 6; i += 1) {
+          const fx = ((i * 97 - realTime * 15 - state.camera.x * layout.pxPerM * 0.18) % span + span) % span - 60;
+          const fy = top + 25 + (i % 3) * Math.max(22, waterH * 0.17);
+          ctx.beginPath();
+          ctx.moveTo(fx + 10, fy);
+          ctx.lineTo(fx - 8, fy);
+          ctx.moveTo(fx - 8, fy);
+          ctx.lineTo(fx - 3, fy - 3.2);
+          ctx.moveTo(fx - 8, fy);
+          ctx.lineTo(fx - 3, fy + 3.2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawTargetPlane(ctx, layout) {
+        const altitude = Physics.targetPlaneAltitude(state.target);
+        const y = layout.altToY(altitude);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(23,61,68,.36)';
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, y + 0.5);
+        ctx.lineTo(layout.w, y + 0.5);
+        ctx.stroke();
+        ctx.restore();
+        const label = state.target === 'roof'
+          ? '判定平面 · 屋顶 +10.0 m'
+          : '判定平面 · 船面 +3.5 m';
+        drawPill(ctx, label, 10, y - 15, {
+          align: 'left',
+          size: 10.5,
+          padX: 7,
+          padY: 3,
+          bg: 'rgba(255,250,240,.88)'
+        });
+      }
+
+      function drawBoat(ctx, layout, boatX, realTime) {
+        const px = layout.xToPx(boatX);
+        const m = layout.pxPerM;
+        const deckY = layout.altToY(P.BOAT_DECK_ALT);
+        const waterY = layout.waterY;
+        const keelY = layout.altToY(-2.0);
+        if (px < -95 || px > layout.w + 95) return;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,250,238,.62)';
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 3; i += 1) {
+          ctx.beginPath();
+          ctx.moveTo(px + (10.5 + i * 2) * m, waterY + 2 + i * 2);
+          ctx.quadraticCurveTo(
+            px + (15 + i * 3) * m,
+            waterY + 1 + i * 3,
+            px + (20 + i * 4) * m,
+            waterY + 4 + i * 2
+          );
+          ctx.stroke();
+        }
+
+        function hullPath() {
+          ctx.beginPath();
+          ctx.moveTo(px - 11.6 * m, deckY);
+          ctx.lineTo(px + 10.6 * m, deckY);
+          ctx.lineTo(px + 12 * m, waterY + 1);
+          ctx.lineTo(px + 9.2 * m, keelY);
+          ctx.lineTo(px - 9.2 * m, keelY);
+          ctx.lineTo(px - 12 * m, waterY + 1);
+          ctx.closePath();
+        }
+
+        hullPath();
+        ctx.fillStyle = '#df6549';
+        ctx.fill();
+        ctx.save();
+        hullPath();
+        ctx.clip();
+        ctx.fillStyle = '#fff2d9';
+        ctx.fillRect(px - 13 * m, deckY - 2, 26 * m, Math.max(2, waterY - deckY + 1));
+        ctx.fillStyle = 'rgba(23,61,68,.18)';
+        ctx.fillRect(px - 13 * m, deckY - 2, 26 * m, 2);
+        ctx.fillStyle = COLORS.coral;
+        ctx.fillRect(px - 13 * m, waterY - 1, 26 * m, 3);
+        ctx.restore();
+        hullPath();
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        const cabLeft = px - 11.5 * m;
+        const cabRight = px - 9.2 * m;
+        const cabTop = layout.altToY(6.1);
+        ctx.fillStyle = '#fff4df';
+        roundRectPath(ctx, cabLeft, cabTop, Math.max(3.4, cabRight - cabLeft), deckY - cabTop + 1, 2);
+        ctx.fill();
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = COLORS.coral;
+        roundRectPath(ctx, cabLeft - 2, cabTop - 3, Math.max(6.5, cabRight - cabLeft + 4), 4, 2);
+        ctx.fill();
+        ctx.fillStyle = '#2f7f88';
+        ctx.fillRect(
+          cabLeft + Math.max(1, (cabRight - cabLeft) * 0.24),
+          cabTop + 3,
+          Math.max(1.8, (cabRight - cabLeft) * 0.52),
+          Math.max(2.5, (deckY - cabTop) * 0.34)
+        );
+
+        const matX = px;
+        const matY = deckY - 2;
+        const matRx = P.BOAT_HALF_WIDTH * m;
+        const matRy = Math.max(3.4, Math.min(6, 1.7 * m));
+        const active = state.target === 'boat';
+        ctx.beginPath();
+        ctx.ellipse(matX, matY, matRx, matRy, 0, 0, TAU);
+        ctx.fillStyle = active ? '#f3ba4b' : 'rgba(243,186,75,.74)';
+        ctx.fill();
+        ctx.strokeStyle = active ? COLORS.coralDark : 'rgba(105,67,43,.62)';
+        ctx.lineWidth = active ? 1.8 : 1.1;
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,247,225,.9)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(matX, matY, matRx * 0.62, matRy * 0.56, 0, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(matX - Math.max(2.5, matRx * 0.18), matY);
+        ctx.lineTo(matX + Math.max(2.5, matRx * 0.18), matY);
+        ctx.moveTo(matX, matY - matRy * 0.42);
+        ctx.lineTo(matX, matY + matRy * 0.42);
+        ctx.stroke();
+
+        const poleX = px + 10.3 * m;
+        const poleTop = layout.altToY(7.4);
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(poleX, deckY);
+        ctx.lineTo(poleX, poleTop);
+        ctx.stroke();
+        const flutter = Math.sin(realTime * 5) * 2;
+        ctx.fillStyle = COLORS.coral;
+        ctx.beginPath();
+        ctx.moveTo(poleX, poleTop + 1);
+        ctx.lineTo(poleX + Math.max(8, 3.6 * m), poleTop + 3 + flutter);
+        ctx.lineTo(poleX, poleTop + 7);
+        ctx.closePath();
+        ctx.fill();
+
+        if (m > 1.9) {
+          const ringX = px + 3 * m;
+          const ringY = waterY - 3;
+          const ringR = Math.min(5, 1.4 * m);
+          ctx.strokeStyle = '#fff4df';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(ringX, ringY, ringR, 0, TAU);
+          ctx.stroke();
+          ctx.strokeStyle = COLORS.coral;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(ringX, ringY, ringR, 0, TAU);
+          ctx.stroke();
+          ctx.fillStyle = COLORS.ink;
+          ctx.font = '800 ' + Math.max(8, Math.min(10, 2.5 * m)) + 'px ' + MONO;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('07', px - 3.2 * m, waterY - 4);
+        }
+        ctx.restore();
+      }
+
+      function drawTargetBeacon(ctx, layout, boatX, realTime) {
+        const judging = (state.phase === 'result' && state.attempt && state.attempt.complete) ||
+          (state.phase === 'replay' && state.replayDone);
+        if (judging) return;
+        const activeX = state.target === 'roof' ? P.ROOF_X : boatX;
+        const altitude = Physics.targetPlaneAltitude(state.target);
+        const cx = layout.xToPx(activeX);
+        const y = layout.altToY(altitude);
+        if (cx < -35 || cx > layout.w + 35) return;
+
+        const pulse = 0.5 + 0.5 * Math.sin(realTime * 4.6);
+        const halfWidth = Physics.targetHalfWidth(state.target);
+        const rx = halfWidth * layout.pxPerM + 3 + pulse * 3;
+        const ry = Math.max(4.5, Math.min(8, 1.8 * layout.pxPerM)) + pulse * 1.5;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(229,103,74,' + (0.34 + 0.3 * (1 - pulse)).toFixed(3) + ')';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(cx, y - 2, rx, ry, 0, 0, TAU);
+        ctx.stroke();
+        ctx.strokeStyle = COLORS.coral;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, y - 29);
+        ctx.lineTo(cx, y - ry - 6);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = COLORS.coral;
+        ctx.beginPath();
+        ctx.moveTo(cx, y - ry - 3);
+        ctx.lineTo(cx - 4.5, y - ry - 10);
+        ctx.lineTo(cx + 4.5, y - ry - 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawTrajectoryRange(ctx, layout, attempt, fromTau, toTau, style) {
+        if (toTau <= fromTau + 1e-6) return;
+        const steps = Math.max(10, Math.ceil((toTau - fromTau) * 32));
+        ctx.save();
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        function trace() {
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i += 1) {
+            const tau = fromTau + (toTau - fromTau) * (i / steps);
+            const x = layout.xToPx(attempt.dropX + attempt.planeSpeed * tau);
+            const y = layout.altToY(Physics.altitudeAt(attempt.altitude, tau));
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+        }
+
+        if (style.under) {
+          trace();
+          ctx.strokeStyle = style.under;
+          ctx.lineWidth = style.width + 3;
+          ctx.setLineDash([]);
+          ctx.stroke();
+        }
+        trace();
+        ctx.strokeStyle = style.color;
+        ctx.lineWidth = style.width;
+        ctx.setLineDash(style.dash || []);
+        ctx.globalAlpha = style.alpha == null ? 1 : style.alpha;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawTimeDots(ctx, layout, attempt, tauEnd, color) {
+        ctx.save();
+        for (let tau = 0.5; tau < tauEnd - 0.08; tau += 0.5) {
+          const x = layout.xToPx(attempt.dropX + attempt.planeSpeed * tau);
+          const y = layout.altToY(Physics.altitudeAt(attempt.altitude, tau));
+          ctx.beginPath();
+          ctx.arc(x, y, 2.7, 0, TAU);
+          ctx.fillStyle = '#fff7e5';
+          ctx.fill();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.35;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawGhost(ctx, layout, attempt) {
+        drawTrajectoryRange(ctx, layout, attempt, 0, attempt.tHit, {
+          under: 'rgba(255,250,240,.68)',
+          color: 'rgba(63,113,136,.8)',
+          width: 1.8,
+          dash: [5, 5]
+        });
+        if (!attempt.hit) {
+          drawTrajectoryRange(ctx, layout, attempt, attempt.tHit, attempt.tWater, {
+            color: 'rgba(63,113,136,.44)',
+            width: 1.3,
+            dash: [2, 4]
+          });
+        }
+
+        const ix = layout.xToPx(attempt.impactX);
+        const iy = layout.altToY(attempt.targetAlt);
+        const tx = layout.xToPx(attempt.targetCenterAtImpact);
+        if (ix < -40 || ix > layout.w + 40) return;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(63,113,136,.72)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(tx, iy - 13);
+        ctx.lineTo(tx, iy + 9);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(63,113,136,.16)';
+        ctx.beginPath();
+        ctx.arc(ix, iy, 5.6, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = COLORS.blue;
+        ctx.lineWidth = 1.7;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(ix - 3, iy);
+        ctx.lineTo(ix + 3, iy);
+        ctx.moveTo(ix, iy - 3);
+        ctx.lineTo(ix, iy + 3);
+        ctx.stroke();
+        ctx.restore();
+
+        const error = Physics.formatError(attempt.signedError);
+        let label = '上次 · ';
+        if (attempt.hit) {
+          label += error.abs < 0.35
+            ? '正中靶心'
+            : '命中（偏' + error.direction + ' ' + error.abs.toFixed(1) + ' m）';
+        } else {
+          label += error.label;
+        }
+        const midTau = attempt.tHit * 0.55;
+        const lx = Math.max(58, Math.min(
+          layout.w - 58,
+          layout.xToPx(attempt.dropX + attempt.planeSpeed * midTau)
+        ));
+        const ly = Math.max(
+          82,
+          layout.altToY(Physics.altitudeAt(attempt.altitude, midTau)) - 18
+        );
+        drawPill(ctx, label, lx, ly, {
+          size: 10.5,
+          padX: 8,
+          padY: 4,
+          bg: 'rgba(232,241,245,.95)',
+          fg: '#2c5f77',
+          border: 'rgba(63,113,136,.38)'
+        });
+      }
+
+      function drawDisplacementBracket(ctx, layout, attempt, tau) {
+        if (tau <= 0.025) return;
+        const x0 = layout.xToPx(attempt.dropX);
+        const x1 = layout.xToPx(attempt.dropX + attempt.planeSpeed * tau);
+        if (Math.abs(x1 - x0) < 3) return;
+        const baseY = layout.altToY(attempt.targetAlt);
+        const y = baseY - 17;
+        const yDrop = layout.altToY(attempt.altitude);
+        const yBox = layout.altToY(Physics.altitudeAt(attempt.altitude, tau));
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(23,61,68,.25)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x0, yDrop);
+        ctx.lineTo(x0, baseY + 3);
+        ctx.moveTo(x1, yBox);
+        ctx.lineTo(x1, baseY + 3);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = COLORS.coralDark;
+        ctx.lineWidth = 1.45;
+        ctx.beginPath();
+        ctx.moveTo(x0, y);
+        ctx.lineTo(x1, y);
+        ctx.moveTo(x0, y - 4);
+        ctx.lineTo(x0, y + 4);
+        ctx.moveTo(x1, y - 4);
+        ctx.lineTo(x1, y + 4);
+        ctx.stroke();
+
+        const labelX = Math.max(52, Math.min(layout.w - 52, (x0 + x1) / 2));
+        drawPill(ctx, '水平位移 ' + (attempt.planeSpeed * tau).toFixed(1) + ' m', labelX, y - 13, {
+          size: 10.5,
+          padX: 7,
+          padY: 3,
+          bg: 'rgba(255,248,234,.93)',
+          fg: COLORS.coralDark,
+          border: 'rgba(191,72,51,.28)'
+        });
+        ctx.restore();
+      }
+
+      function drawSplashMarker(ctx, layout, attempt, realTime) {
+        const wx = layout.xToPx(attempt.waterX);
+        const wy = layout.altToY(0) + 1;
+        if (wx < -25 || wx > layout.w + 25) return;
+        const phase = ((state.phase === 'result' ? state.resultVisualT : realTime) * 1.55) % 1;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,250,238,' + (0.78 - phase * 0.44).toFixed(3) + ')';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(wx, wy, 10 + phase * 10, 3 + phase * 3, 0, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(wx, wy, 5 + phase * 6, 1.8 + phase * 2, 0, 0, TAU);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,250,238,.84)';
+        for (let i = -2; i <= 2; i += 1) {
+          if (i === 0) continue;
+          ctx.beginPath();
+          ctx.arc(wx + i * 4.4, wy - 6 - Math.abs(i) * 1.8 - Math.sin(phase * Math.PI) * 3, 1.45, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+        if (layout.w >= 500) {
+          drawPill(ctx, '水面落点', Math.max(44, Math.min(layout.w - 44, wx)), wy + 17, {
+            size: 9.5,
+            padX: 6,
+            padY: 2.5,
+            bg: 'rgba(23,61,68,.64)',
+            fg: '#fff7e6',
+            border: 'transparent'
+          });
+        }
+      }
+
+      function drawCurrentWorld(ctx, layout, realTime) {
+        const attempt = state.attempt;
+        if (!attempt) return;
+
+        if (state.phase === 'falling') {
+          drawTrajectoryRange(ctx, layout, attempt, 0, state.tau, {
+            under: 'rgba(255,250,240,.88)',
+            color: COLORS.coral,
+            width: 2.7
+          });
+          drawTimeDots(ctx, layout, attempt, state.tau, COLORS.coralDark);
+          if (state.slowMotion) drawDisplacementBracket(ctx, layout, attempt, state.tau);
+        } else if (state.phase === 'replay') {
+          drawTrajectoryRange(ctx, layout, attempt, 0, state.replayTau, {
+            under: 'rgba(255,250,240,.9)',
+            color: COLORS.coral,
+            width: 2.9
+          });
+          drawTimeDots(ctx, layout, attempt, state.replayTau, COLORS.coralDark);
+          drawDisplacementBracket(ctx, layout, attempt, state.replayTau);
+        } else if (state.phase === 'result' && attempt.complete) {
+          drawTrajectoryRange(ctx, layout, attempt, 0, attempt.tHit, {
+            under: 'rgba(255,250,240,.9)',
+            color: COLORS.coral,
+            width: 2.9
+          });
+          drawTimeDots(ctx, layout, attempt, attempt.tHit, COLORS.coralDark);
+          if (!attempt.hit) {
+            drawTrajectoryRange(ctx, layout, attempt, attempt.tHit, attempt.tWater, {
+              color: 'rgba(191,72,51,.68)',
+              width: 1.8,
+              dash: [2, 4]
+            });
+            drawSplashMarker(ctx, layout, attempt, realTime);
+          }
+          if (state.slowMotion) drawDisplacementBracket(ctx, layout, attempt, attempt.tHit);
+        }
+      }
+
+      function drawPlane(ctx, cx, cy, scale, realTime, hatchOpen) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+        ctx.lineJoin = 'round';
+
+        ctx.fillStyle = COLORS.coral;
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-24, -3);
+        ctx.lineTo(-31, -21);
+        ctx.lineTo(-19, -18);
+        ctx.lineTo(-11, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff4df';
+        ctx.beginPath();
+        ctx.moveTo(-25, -1);
+        ctx.lineTo(-38, -5);
+        ctx.lineTo(-38, 2);
+        ctx.lineTo(-21, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        roundRectPath(ctx, -27, -9, 56, 18, 9);
+        ctx.fillStyle = '#fbf3e2';
+        ctx.fill();
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.save();
+        roundRectPath(ctx, -27, -9, 56, 18, 9);
+        ctx.clip();
+        ctx.fillStyle = COLORS.coral;
+        ctx.fillRect(-28, 4, 58, 6);
+        ctx.fillStyle = 'rgba(255,255,255,.24)';
+        ctx.fillRect(-28, -7, 58, 3);
+        ctx.fillStyle = '#d95a41';
+        ctx.beginPath();
+        ctx.arc(31, 0, 12, -Math.PI / 2, Math.PI / 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#286f7a';
+        ctx.beginPath();
+        ctx.moveTo(11, -6);
+        ctx.quadraticCurveTo(18, -6, 22, -1);
+        ctx.lineTo(14, -1);
+        ctx.quadraticCurveTo(11, -3, 8, -5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(40,111,122,.68)';
+        ctx.beginPath();
+        ctx.moveTo(8, -1);
+        ctx.lineTo(20, 0);
+        ctx.lineTo(15, 3);
+        ctx.lineTo(6, 1);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#f7e9ce';
+        ctx.beginPath();
+        ctx.moveTo(-4, 1);
+        ctx.lineTo(-13, 10);
+        ctx.lineTo(-1, 10);
+        ctx.lineTo(8, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        ctx.fillStyle = COLORS.coral;
+        ctx.beginPath();
+        ctx.moveTo(-13, 10);
+        ctx.lineTo(-8, 10);
+        ctx.lineTo(-2, 4);
+        ctx.lineTo(-4, 1);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fffaf0';
+        ctx.beginPath();
+        ctx.arc(-8, -1, 5.2, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(23,61,68,.35)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.fillStyle = '#d9573f';
+        ctx.fillRect(-9.1, -3.3, 2.2, 6.6);
+        ctx.fillRect(-11.3, -1.1, 6.6, 2.2);
+
+        ctx.fillStyle = '#3b7f88';
+        for (let i = 0; i < 3; i += 1) {
+          roundRectPath(ctx, 1 + i * 4.8, -5.5, 3.1, 3.4, 1.2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = hatchOpen ? COLORS.ink : 'rgba(23,61,68,.35)';
+        roundRectPath(ctx, -6, 7.5, 8, 3, 1);
+        ctx.fill();
+
+        const angle = realTime * 27;
+        ctx.save();
+        ctx.translate(30, 0);
+        ctx.strokeStyle = 'rgba(23,61,68,.18)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.5, 15, 0, 0, TAU);
+        ctx.stroke();
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-Math.cos(angle) * 2, -Math.sin(angle) * 15);
+        ctx.lineTo(Math.cos(angle) * 2, Math.sin(angle) * 15);
+        ctx.stroke();
+        ctx.fillStyle = COLORS.coral;
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.8, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawMedicineBox(ctx, cx, cy, size, rotation) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rotation);
+        const w = size;
+        const h = size * 0.84;
+        ctx.fillStyle = 'rgba(17,55,62,.17)';
+        roundRectPath(ctx, 2, -h / 2 + 3, w, h, 3);
+        ctx.fill();
+        roundRectPath(ctx, -w / 2, -h / 2, w, h, 3);
+        ctx.fillStyle = '#fff3d8';
+        ctx.fill();
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(23,61,68,.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.27, -h / 2);
+        ctx.lineTo(-w * 0.27, h / 2);
+        ctx.moveTo(w * 0.27, -h / 2);
+        ctx.lineTo(w * 0.27, h / 2);
+        ctx.stroke();
+        ctx.fillStyle = '#dc5a41';
+        ctx.fillRect(-w * 0.11, -h * 0.28, w * 0.22, h * 0.56);
+        ctx.fillRect(-w * 0.28, -h * 0.11, w * 0.56, h * 0.22);
+        ctx.restore();
+      }
+
+      function drawVelocityArrow(ctx, layout, attempt, tau, realTime) {
+        const bx = layout.xToPx(attempt.dropX + attempt.planeSpeed * tau);
+        const by = layout.altToY(Physics.altitudeAt(attempt.altitude, tau));
+        if (bx < -30 || bx > layout.w + 30) return;
+        const arrowY = by + 12;
+        const startX = bx + 10;
+        const endX = Math.min(layout.w - 9, startX + 25);
+        ctx.save();
+        ctx.strokeStyle = COLORS.coralDark;
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(startX, arrowY);
+        ctx.lineTo(endX, arrowY);
+        ctx.stroke();
+        ctx.fillStyle = COLORS.coralDark;
+        ctx.beginPath();
+        ctx.moveTo(endX + 2, arrowY);
+        ctx.lineTo(endX - 5, arrowY - 4);
+        ctx.lineTo(endX - 5, arrowY + 4);
+        ctx.closePath();
+        ctx.fill();
+        const labelX = Math.max(54, Math.min(layout.w - 54, bx + 50));
+        drawPill(ctx, 'vx = ' + attempt.planeSpeed + ' m/s', labelX, arrowY + 14, {
+          size: 10,
+          padX: 6,
+          padY: 3,
+          bg: 'rgba(255,248,234,.93)',
+          fg: COLORS.coralDark,
+          border: 'rgba(191,72,51,.24)'
+        });
+        ctx.restore();
+      }
+
+      function planeXNow() {
+        if (state.phase === 'ready') return P.START_X;
+        if (state.phase === 'missed') return P.FLIGHT_END_X;
+        if (state.phase === 'flying') {
+          return Physics.planeXAt(state.worldTime, state.planeSpeed);
+        }
+        if (state.attempt && (state.phase === 'falling' || state.phase === 'replay')) {
+          const tau = state.phase === 'replay' ? state.replayTau : state.tau;
+          return state.attempt.dropX + state.attempt.planeSpeed * tau;
+        }
+        if (state.attempt && state.phase === 'result') {
+          return state.attempt.impactX;
+        }
+        return P.START_X;
+      }
+
+      function boatXNow() {
+        if (state.phase === 'result' && state.attempt) {
+          return Physics.boatXAt(state.attempt.dropTime + state.attempt.tHit);
+        }
+        if (state.phase === 'ready') return P.BOAT_START_X;
+        return Physics.boatXAt(state.worldTime);
+      }
+
+      function drawPlaneAndBox(ctx, layout, realTime) {
+        const attempt = state.attempt;
+        const useAttempt = attempt && state.phase !== 'ready' &&
+          state.phase !== 'flying' && state.phase !== 'missed';
+        const planeAlt = useAttempt ? attempt.altitude : state.altitude;
+        const planeSpeed = useAttempt ? attempt.planeSpeed : state.planeSpeed;
+        const planeWorldX = planeXNow();
+        const px = layout.xToPx(planeWorldX);
+        const py = layout.altToY(planeAlt);
+        const planeScale = Math.max(0.72, Math.min(1.06, layout.w / 760));
+        const hatchOpen = state.phase === 'falling' ||
+          state.phase === 'result' ||
+          state.phase === 'replay';
+
+        if (state.phase !== 'ready' && state.phase !== 'missed' &&
+            px > -75 && px < layout.w + 75) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(16,54,62,.12)';
+          ctx.beginPath();
+          ctx.ellipse(px, layout.waterY + 14, 28 * planeScale, 4 * planeScale, 0, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+
+          drawPlane(ctx, px, py, planeScale, realTime, hatchOpen);
+
+          if (state.phase === 'flying' || state.phase === 'falling' || state.phase === 'replay') {
+            drawPill(ctx, 'h = ' + planeAlt + ' m', Math.max(48, px - 20 * planeScale), Math.max(72, py - 25 * planeScale), {
+              size: 10,
+              padX: 6,
+              padY: 3,
+              bg: 'rgba(255,250,240,.88)',
+              fg: COLORS.inkSoft
+            });
+            const ax = px + 35 * planeScale;
+            const ay = py + 4 * planeScale;
+            const len = 20 * planeScale;
+            if (ax + len < layout.w - 8) {
+              ctx.save();
+              ctx.strokeStyle = COLORS.coralDark;
+              ctx.lineWidth = 1.6;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(ax, ay);
+              ctx.lineTo(ax + len, ay);
+              ctx.stroke();
+              ctx.fillStyle = COLORS.coralDark;
+              ctx.beginPath();
+              ctx.moveTo(ax + len + 2, ay);
+              ctx.lineTo(ax + len - 5, ay - 3.5);
+              ctx.lineTo(ax + len - 5, ay + 3.5);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+              drawPill(ctx, planeSpeed + ' m/s', ax + len + 4, ay - 12, {
+                align: 'right',
+                size: 10,
+                padX: 6,
+                padY: 3,
+                bg: 'rgba(255,248,234,.93)',
+                fg: COLORS.coralDark,
+                border: 'rgba(191,72,51,.24)'
+              });
+            }
+          }
+        }
+
+        let tauDraw = null;
+        if (attempt) {
+          if (state.phase === 'falling') {
+            tauDraw = state.tau;
+          } else if (state.phase === 'replay') {
+            tauDraw = state.replayTau;
+          } else if (state.phase === 'result') {
+            if (attempt.hit) {
+              tauDraw = attempt.tHit;
+            } else {
+              const settle = Math.min(1, Math.max(0, state.resultVisualT / 0.5));
+              const ease = 1 - Math.pow(1 - settle, 3);
+              tauDraw = attempt.tHit + ease * (attempt.tWater - attempt.tHit);
+            }
+          }
+        }
+
+        if (attempt && tauDraw !== null) {
+          const bxWorld = attempt.dropX + attempt.planeSpeed * tauDraw;
+          const bAlt = Physics.altitudeAt(attempt.altitude, tauDraw);
+          const bx = layout.xToPx(bxWorld);
+          const by = layout.altToY(bAlt);
+          const boxSize = Math.max(15, Math.min(21, layout.w * 0.022));
+
+          if (tauDraw <= attempt.tHit + 1e-6 && px > -70 && px < layout.w + 70) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(23,61,68,.30)';
+            ctx.lineWidth = 1.1;
+            ctx.setLineDash([2, 4]);
+            ctx.beginPath();
+            ctx.moveTo(px, py + 8 * planeScale);
+            ctx.lineTo(bx, by - 8);
+            ctx.stroke();
+            ctx.restore();
+            if ((state.phase === 'replay' && state.replayDone) ||
+                (state.phase === 'result' && attempt.hit)) {
+              drawPill(ctx, '水平同速', bx, Math.max(78, py + 27), {
+                size: 9.5,
+                padX: 6,
+                padY: 2,
+                bg: 'rgba(255,250,240,.88)',
+                fg: COLORS.inkSoft,
+                border: 'rgba(23,61,68,.12)'
+              });
+            }
+          }
+
+          drawMedicineBox(ctx, bx, by, boxSize, -0.06 + Math.sin(realTime * 6) * 0.02);
+
+          if (state.phase === 'falling' ||
+              (state.phase === 'replay' && !state.replayDone)) {
+            drawVelocityArrow(ctx, layout, attempt, tauDraw, realTime);
+          }
+        }
+      }
+
+      function drawJudgmentMarker(ctx, layout, attempt) {
+        if (!attempt || !attempt.complete) return;
+        const tx = layout.xToPx(attempt.targetCenterAtImpact);
+        const ix = layout.xToPx(attempt.impactX);
+        const y = layout.altToY(attempt.targetAlt);
+        const bracketY = Math.min(layout.h - 16, y + 16);
+        const error = Physics.formatError(attempt.signedError);
+        const color = attempt.hit ? COLORS.teal : COLORS.coral;
+
+        ctx.save();
+        ctx.strokeStyle = attempt.hit ? 'rgba(31,138,118,.72)' : 'rgba(191,72,51,.72)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(tx, y - 18);
+        ctx.lineTo(tx, bracketY + 3);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (Math.abs(ix - tx) > 2.5) {
+          ctx.beginPath();
+          ctx.moveTo(tx, bracketY);
+          ctx.lineTo(ix, bracketY);
+          ctx.moveTo(tx, bracketY - 4);
+          ctx.lineTo(tx, bracketY + 4);
+          ctx.moveTo(ix, bracketY - 4);
+          ctx.lineTo(ix, bracketY + 4);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = 'rgba(255,249,235,.96)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(ix, y, 6.3, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(ix, y, 2.1, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+
+        const label = attempt.hit
+          ? (error.abs < 0.35
+            ? '正中靶心'
+            : '命中 · 偏' + error.direction + ' ' + error.abs.toFixed(1) + ' m')
+          : '偏' + error.direction + ' ' + error.abs.toFixed(1) + ' m';
+        const labelX = Math.max(60, Math.min(layout.w - 60, (tx + ix) / 2));
+        const labelY = Math.max(80, y - 18);
+        drawPill(ctx, label, labelX, labelY, {
+          size: 11.5,
+          padX: 9,
+          padY: 4.5,
+          bg: attempt.hit ? 'rgba(229,246,239,.96)' : 'rgba(255,244,229,.97)',
+          fg: attempt.hit ? '#176d5e' : COLORS.coralDark,
+          border: attempt.hit ? 'rgba(31,138,118,.42)' : 'rgba(191,72,51,.42)'
+        });
+      }
+
+      function drawScene(realTime) {
+        if (!canvasContext) return;
+        const ctx = canvasContext;
+        const layout = makeLayout();
+        ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+        ctx.clearRect(0, 0, view.w, view.h);
+
+        drawSky(ctx, layout, realTime);
+        drawFarCoast(ctx, layout, realTime);
+        drawTown(ctx, layout, realTime);
+        drawWater(ctx, layout, realTime);
+        drawTargetPlane(ctx, layout);
+
+        const boatX = boatXNow();
+        drawBoat(ctx, layout, boatX, realTime);
+        drawTargetBeacon(ctx, layout, boatX, realTime);
+
+        if (state.previousAttempt && state.previousAttempt.complete) {
+          drawGhost(ctx, layout, state.previousAttempt);
+        }
+
+        drawCurrentWorld(ctx, layout, realTime);
+        drawPlaneAndBox(ctx, layout, realTime);
+
+        const judging = (state.phase === 'result' && state.attempt && state.attempt.complete) ||
+          (state.phase === 'replay' && state.replayDone && state.attempt);
+        if (judging) drawJudgmentMarker(ctx, layout, state.attempt);
+      }
+
+      function updateCamera(dtReal) {
+        const k = 1 - Math.exp(-Math.min(dtReal, 0.05) * 5.5);
+        state.camera.x += (state.cameraTarget.x - state.camera.x) * k;
+        state.camera.viewW += (state.cameraTarget.viewW - state.camera.viewW) * k;
+      }
+
+      function frame(now) {
+        window.requestAnimationFrame(frame);
+        if (!lastFrameTime) lastFrameTime = now;
+        const dtReal = Math.min((now - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = now;
+        if (state.testMode) return;
+        const timeScale = getTimeScale();
+        advanceSimulation(dtReal * timeScale);
+        updateCamera(dtReal);
+        drawScene(now / 1000);
+        updateLiveHud();
+      }
+
+      function resetForTests() {
+        state.phase = 'ready';
+        state.target = 'roof';
+        state.altitude = P.ALT_DEFAULT;
+        state.planeSpeed = P.SPEED_DEFAULT;
+        state.slowMotion = false;
+        state.attempt = null;
+        state.previousAttempt = null;
+        resetRuntime();
+        syncUI();
+      }
+
+      function runBrowserTests() {
+        const items = [];
+
+        function assert(condition, message) {
+          if (!condition) throw new Error(message || '断言失败');
+        }
+
+        function near(actual, expected, epsilon, message) {
+          assert(
+            Math.abs(actual - expected) <= epsilon,
+            (message || '数值不相等') + '：期望 ' + expected + '，实际 ' + actual
+          );
+        }
+
+        function check(name, body) {
+          resetForTests();
+          try {
+            const detail = body();
+            items.push({ name: name, ok: true, detail: detail || '通过' });
+          } catch (error) {
+            items.push({ name: name, ok: false, detail: error.message });
+          }
+        }
+
+        function pressSpace(extra) {
+          const init = Object.assign({
+            code: 'Space',
+            key: ' ',
+            bubbles: true,
+            cancelable: true
+          }, extra || {});
+          window.dispatchEvent(new KeyboardEvent('keydown', init));
+        }
+
+        function clickCanvas() {
+          const init = {
+            bubbles: true,
+            cancelable: true,
+            pointerType: 'mouse',
+            clientX: 120,
+            clientY: 120
+          };
+          const event = typeof PointerEvent !== 'undefined'
+            ? new PointerEvent('pointerdown', init)
+            : new MouseEvent('pointerdown', init);
+          dom.scene.dispatchEvent(event);
+        }
+
+        function prepareHit(targetType, altitude, planeSpeed) {
+          if (state.target !== targetType) setTarget(targetType);
+          onSettingInput('altitude', altitude);
+          onSettingInput('planeSpeed', planeSpeed);
+          const solution = Physics.releaseSolution({
+            targetType: targetType,
+            altitude: altitude,
+            planeSpeed: planeSpeed
+          });
+          startFlight();
+          advanceSimulation(solution.dropTime);
+          clickCanvas();
+          const attempt = state.attempt;
+          assert(attempt && state.phase === 'falling', '准备命中时未能投放');
+          advanceSimulation(attempt.tHit + 0.02);
+          return attempt;
+        }
+
+        check('初始控件与待命状态', function () {
+          assert(state.phase === 'ready' && state.target === 'roof', '初始应为屋顶待命');
+          assert(dom.primaryBtn.textContent === '起飞', '主按钮应显示起飞');
+          assert(dom.altSlider.value === '48' && dom.speedSlider.value === '26', '默认滑杆值不对');
+          assert(dom.slowToggle.checked === false, '慢放默认应关闭');
+          ['scene', 'primaryBtn', 'altSlider', 'speedSlider', 'targetRoof', 'targetBoat',
+            'slowToggle', 'currentSummary', 'previousSummary', 'selfTestOutput'].forEach(function (id) {
+            assert(document.getElementById(id), '缺少控件 #' + id);
+          });
+          return '目标、滑杆、慢放、对照区和画布控件齐全，默认 48 m / 26 m/s';
+        });
+
+        check('自由换目标并飞前调参', function () {
+          assert(setTarget('boat'), '应能切到船目标');
+          onSettingInput('altitude', 54);
+          onSettingInput('planeSpeed', 32);
+          assert(state.target === 'boat' && state.phase === 'ready', '切目标后应回到待命');
+          assert(state.altitude === 54 && state.planeSpeed === 32, '调参未写入状态');
+          assert(dom.altValue.textContent === '54 m' && dom.speedValue.textContent === '32 m/s', '数值未同步');
+          assert(dom.hudTarget.textContent.indexOf('船') >= 0, 'HUD 目标未同步');
+          assert(dom.hudConfig.textContent.indexOf('54') >= 0 && dom.hudConfig.textContent.indexOf('32') >= 0, 'HUD 参数未同步');
+          return '切到匀速船，调到 54 m / 32 m/s，HUD 与读数同步';
+        });
+
+        check('空格投放与屋顶命中', function () {
+          onSettingInput('altitude', 52);
+          onSettingInput('planeSpeed', 30);
+          const solution = Physics.releaseSolution({
+            targetType: 'roof',
+            altitude: 52,
+            planeSpeed: 30
+          });
+          assert(startFlight(), '应能起飞');
+          advanceSimulation(solution.dropTime);
+          near(Physics.planeXAt(state.worldTime, state.planeSpeed), solution.dropX, 1e-9, '投放前飞机位置');
+          pressSpace();
+          assert(state.phase === 'falling' && state.attempt, '空格未触发投放');
+          const attempt = state.attempt;
+          advanceSimulation(attempt.tHit + 0.02);
+          assert(state.phase === 'result' && attempt.complete && attempt.hit, '应完成并命中');
+          near(attempt.signedError, 0, 1e-8, '空格投放误差');
+          assert(dom.primaryBtn.textContent === '再飞一次' && !dom.secondaryBtn.hidden, '结果按钮未切换');
+          return '空格投放，t靶 ' + attempt.tHit.toFixed(2) + ' s，误差 0.0 m，命中';
+        });
+
+        check('点击投放并保留上次对照', function () {
+          onSettingInput('altitude', 50);
+          onSettingInput('planeSpeed', 28);
+          const solution = Physics.releaseSolution({
+            targetType: 'roof',
+            altitude: 50,
+            planeSpeed: 28
+          });
+          startFlight();
+          advanceSimulation(solution.dropTime);
+          clickCanvas();
+          assert(state.phase === 'falling' && state.attempt, '点击画面未触发投放');
+          const first = state.attempt;
+          advanceSimulation(first.tHit + 0.02);
+          assert(first.complete && first.hit, '第一投应命中');
+          assert(startFlight(), '应能再飞');
+          assert(state.previousAttempt === first && state.attempt === null && state.phase === 'flying', '上次轨迹未保留');
+          advanceSimulation(Math.max(0.25, solution.dropTime - 0.45));
+          clickCanvas();
+          const second = state.attempt;
+          assert(second && state.phase === 'falling', '第二投点击未生效');
+          advanceSimulation(second.tHit + 0.02);
+          assert(state.phase === 'result' && second.complete && !second.hit, '第二投应偏出');
+          assert(second.signedError < 0, '提前松手应落左');
+          assert(state.previousAttempt === first, '第一投对照丢失');
+          assert(dom.currentSummary.textContent.indexOf('偏左') >= 0, '本次摘要未写偏左');
+          assert(dom.previousSummary.textContent.indexOf('命中') >= 0, '上次摘要未写命中');
+          return '第二投偏左 ' + Math.abs(second.signedError).toFixed(1) + ' m，第一投命中仍留作对照';
+        });
+
+        check('匀速船按判定瞬间船心命中', function () {
+          setTarget('boat');
+          onSettingInput('altitude', 46);
+          onSettingInput('planeSpeed', 28);
+          const solution = Physics.releaseSolution({
+            targetType: 'boat',
+            altitude: 46,
+            planeSpeed: 28
+          });
+          assert(solution.dropTime > 0, '船目标应有正投放时刻');
+          startFlight();
+          advanceSimulation(solution.dropTime);
+          clickCanvas();
+          const attempt = state.attempt;
+          assert(attempt, '船目标未投放');
+          advanceSimulation(attempt.tHit + 0.02);
+          assert(state.phase === 'result' && attempt.hit, '船目标应命中');
+          near(attempt.signedError, 0, 1e-8, '船心误差');
+          near(
+            attempt.targetCenterAtImpact,
+            P.BOAT_START_X - P.BOAT_SPEED * (attempt.dropTime + attempt.tHit),
+            1e-9,
+            '判定时船心'
+          );
+          assert(attempt.targetCenterAtImpact < P.BOAT_START_X - 15, '判定时船应已明显左移');
+          return '船从 224 m 左移到 ' + attempt.targetCenterAtImpact.toFixed(1) + ' m，按判定瞬间船心命中';
+        });
+
+        check('慢放 0.35× 不改变落点', function () {
+          onSettingInput('altitude', 50);
+          onSettingInput('planeSpeed', 27);
+          const solution = Physics.releaseSolution({
+            targetType: 'roof',
+            altitude: 50,
+            planeSpeed: 27
+          });
+          startFlight();
+          advanceSimulation(solution.dropTime);
+          pressSpace();
+          const attempt = state.attempt;
+          assert(attempt, '慢放测试未投放');
+          dom.slowToggle.checked = true;
+          dom.slowToggle.dispatchEvent(new Event('change', { bubbles: true }));
+          assert(state.slowMotion, '慢放开关未生效');
+          near(getTimeScale(), P.SLOW_RATE, 1e-12, '慢放倍率');
+          let guard = 0;
+          while (state.phase === 'falling' && guard < 5000) {
+            advanceSimulation((1 / 60) * getTimeScale());
+            guard += 1;
+          }
+          assert(state.phase === 'result' && attempt.complete && attempt.hit, '慢放下应完成并命中');
+          near(attempt.signedError, 0, 1e-8, '慢放误差');
+          assert(guard > Math.ceil(attempt.tHit * 60), '慢放应需要更多帧');
+          return '0.35× 慢放用 ' + guard + ' 帧到达，误差仍为 0.0 m';
+        });
+
+        check('下落途中反复开关慢放不改变落点', function () {
+          onSettingInput('altitude', 50);
+          onSettingInput('planeSpeed', 27);
+          const solution = Physics.releaseSolution({
+            targetType: 'roof',
+            altitude: 50,
+            planeSpeed: 27
+          });
+          startFlight();
+          advanceSimulation(solution.dropTime);
+          pressSpace();
+          const attempt = state.attempt;
+          assert(attempt, '反复慢放测试未投放');
+          let guard = 0;
+          let toggles = 0;
+          while (state.phase === 'falling' && guard < 5000) {
+            if (guard % 29 === 0) {
+              dom.slowToggle.checked = !dom.slowToggle.checked;
+              dom.slowToggle.dispatchEvent(new Event('change', { bubbles: true }));
+              toggles += 1;
+            }
+            advanceSimulation((1 / 60) * getTimeScale());
+            guard += 1;
+          }
+          assert(toggles >= 5, '慢放开关次数太少');
+          assert(state.phase === 'result' && attempt.complete && attempt.hit, '反复开关慢放后仍应命中');
+          near(attempt.signedError, 0, 1e-8, '反复慢放误差');
+          return '下落中切换慢放 ' + toggles + ' 次，共 ' + guard + ' 帧，误差仍为 0.0 m';
+        });
+
+        check('回放可进入、停住并退出', function () {
+          const attempt = prepareHit('roof', 50, 28);
+          assert(attempt.hit, '准备回放的投应命中');
+          assert(startReplay(), '应能进入回放');
+          assert(state.phase === 'replay' && state.replayTau === 0, '回放初始状态不对');
+          advanceSimulation(attempt.tHit + 2);
+          assert(state.phase === 'replay' && state.replayDone, '回放应停在判定瞬间');
+          near(state.replayTau, attempt.tHit, 1e-9, '回放终点');
+          assert(stopReplay(), '应能退出回放');
+          assert(state.phase === 'result' && state.attempt === attempt, '退出回放后结果丢失');
+          near(state.worldTime, attempt.freezeTime, 1e-9, '结果时刻');
+          return '回放停在 t靶 ' + attempt.tHit.toFixed(2) + ' s，退出后回到结果';
+        });
+
+        check('再飞保留对照，换目标重置当前', function () {
+          const first = prepareHit('roof', 48, 26);
+          assert(startFlight(), '应能再飞');
+          assert(state.previousAttempt === first && state.attempt === null && state.phase === 'flying', '再飞时未保留上次');
+          assert(setTarget('boat'), '应能换到船目标');
+          assert(state.phase === 'ready' && state.attempt === null && state.target === 'boat', '换目标应回到待命');
+          assert(state.previousAttempt === first, '换目标后上次对照丢失');
+          clearComparison();
+          assert(state.previousAttempt === null && dom.clearCompareBtn.disabled, '清除对照未生效');
+          return '再飞时保留第一投，换目标回到待命且对照仍在，可手动清除';
+        });
+
+        check('长按空格不会重复投放', function () {
+          onSettingInput('altitude', 52);
+          onSettingInput('planeSpeed', 30);
+          const solution = Physics.releaseSolution({
+            targetType: 'roof',
+            altitude: 52,
+            planeSpeed: 30
+          });
+          startFlight();
+          advanceSimulation(solution.dropTime);
+          pressSpace({ repeat: true });
+          assert(state.phase === 'flying' && state.attempt === null, '重复按键不应触发投放');
+          pressSpace();
+          assert(state.phase === 'falling' && state.attempt, '正常空格应触发投放');
+          return 'repeat=true 被忽略，随后正常空格投放成功';
+        });
+
+        check('没投放会结束并可马上再飞', function () {
+          startFlight();
+          advanceSimulation((P.FLIGHT_END_X - P.START_X) / state.planeSpeed + 0.1);
+          assert(state.phase === 'missed' && state.attempt === null, '飞过终点应提示未投放');
+          assert(dom.primaryBtn.textContent === '再飞一次', '未投放后的主按钮应为再飞一次');
+          assert(startFlight() && state.phase === 'flying', '未投放后应能再飞');
+          return '不松手时飞机飞出画面并结束，再飞一趟恢复飞行';
+        });
+
+        const passed = items.filter(function (item) { return item.ok; }).length;
+        return { passed: passed, total: items.length, items: items };
+      }
+
+      function renderTestResults(result) {
+        dom.testSummary.className = 'test-summary ' + (result.ok ? 'ok' : 'fail');
+        if (result.ok) {
+          dom.testSummary.textContent = '全部通过：' + result.passed + ' / ' + result.total +
+            '（物理 ' + result.physics.passed + '/' + result.physics.total +
+            '，操作 ' + result.browser.passed + '/' + result.browser.total + '）';
+        } else {
+          dom.testSummary.textContent = '有 ' + (result.total - result.passed) +
+            ' 项未通过：' + result.passed + ' / ' + result.total + ' 通过';
+        }
+        dom.testList.innerHTML = result.items.map(function (item) {
+          return '<li class="' + (item.ok ? 'ok' : 'fail') + '"><span class="mark">' +
+            (item.ok ? '✓' : '✕') + '</span><span>' + item.name +
+            '<small>' + item.detail + '</small></span></li>';
+        }).join('');
+      }
+
+      function runSelfTests() {
+        const snapshot = JSON.parse(JSON.stringify(state));
+        state.testMode = true;
+        const physics = Physics.runPhysicsTests();
+        const browser = runBrowserTests();
+        state.testMode = false;
+        Object.assign(state, snapshot);
+        state.camera = { x: snapshot.camera.x, viewW: snapshot.camera.viewW };
+        state.cameraTarget = { x: snapshot.cameraTarget.x, viewW: snapshot.cameraTarget.viewW };
+        lastFrameTime = performance.now();
+        syncUI();
+
+        const items = physics.items.concat(browser.items);
+        const passed = items.filter(function (item) { return item.ok; }).length;
+        const result = {
+          ok: passed === items.length,
+          passed: passed,
+          total: items.length,
+          physics: { passed: physics.passed, total: physics.total },
+          browser: { passed: browser.passed, total: browser.total },
+          items: items,
+          failed: items.filter(function (item) { return !item.ok; })
+        };
+        renderTestResults(result);
+        dom.selfTestOutput.textContent = JSON.stringify(result);
+        return result;
+      }
+
+      function init() {
+        cacheDom();
+        bindEvents();
+        resizeCanvas();
+        syncUI();
+        if (typeof ResizeObserver !== 'undefined') {
+          const observer = new ResizeObserver(function () {
+            resizeCanvas();
+          });
+          observer.observe(dom.canvasShell);
+        } else {
+          window.addEventListener('resize', resizeCanvas);
+        }
+        window.requestAnimationFrame(frame);
+        if (new URLSearchParams(window.location.search).get('selftest') === '1') {
+          window.setTimeout(function () {
+            runSelfTests();
+          }, 40);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
