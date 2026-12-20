@@ -1285,8 +1285,7 @@
         BOAT_DECK_ALT: 3.5,
         BOAT_HALF_WIDTH: 9,
         CAMERA_PAD: 12,
-        SLOW_RATE: 0.35,
-        REPLAY_RATE: 0.45
+        SLOW_RATE: 0.35
       });
 
       const TARGETS = Object.freeze({
@@ -1336,6 +1335,16 @@
 
       function targetCenterAt(type, worldTime) {
         return type === 'boat' ? boatXAt(worldTime) : P.ROOF_X;
+      }
+
+      function timeScaleFor(phase, slowMotion) {
+        if (phase === 'flying' || phase === 'falling') {
+          return slowMotion ? P.SLOW_RATE : 1;
+        }
+        if (phase === 'replay') {
+          return P.SLOW_RATE;
+        }
+        return 1;
       }
 
       function directionOf(signedError) {
@@ -1685,6 +1694,16 @@
           );
         });
 
+        test('倍率：正常飞行可切换，回放固定 0.35×', function () {
+          near(timeScaleFor('flying', false), 1, 1e-12, '正常飞行');
+          near(timeScaleFor('flying', true), P.SLOW_RATE, 1e-12, '飞行慢放');
+          near(timeScaleFor('falling', false), 1, 1e-12, '正常下落');
+          near(timeScaleFor('falling', true), P.SLOW_RATE, 1e-12, '下落慢放');
+          near(timeScaleFor('replay', false), P.SLOW_RATE, 1e-12, '关闭慢放时回放');
+          near(timeScaleFor('replay', true), P.SLOW_RATE, 1e-12, '打开慢放时回放');
+          return '飞行和下落：关闭 1×、打开 0.35×；回放：开关均 0.35×';
+        });
+
         test('水平匀速：速度越快，同样高度飞得越远', function () {
           const tHit = fallTime(50, P.ROOF_ALT);
           const travelSlow = horizontalAt(0, 20, tHit);
@@ -1717,6 +1736,7 @@
         targetPlaneAltitude: targetPlaneAltitude,
         targetHalfWidth: targetHalfWidth,
         targetCenterAt: targetCenterAt,
+        timeScaleFor: timeScaleFor,
         directionOf: directionOf,
         simulateDrop: simulateDrop,
         releaseSolution: releaseSolution,
@@ -1817,13 +1837,7 @@
       }
 
       function getTimeScale() {
-        if (state.phase === 'flying' || state.phase === 'falling') {
-          return state.slowMotion ? P.SLOW_RATE : 1;
-        }
-        if (state.phase === 'replay') {
-          return state.slowMotion ? 0.25 : P.REPLAY_RATE;
-        }
-        return 1;
+        return Physics.timeScaleFor(state.phase, state.slowMotion);
       }
 
       function startFlight() {
@@ -3964,6 +3978,7 @@
           pressSpace();
           const attempt = state.attempt;
           assert(attempt, '慢放测试未投放');
+          near(getTimeScale(), 1, 1e-12, '慢放关闭倍率');
           dom.slowToggle.checked = true;
           dom.slowToggle.dispatchEvent(new Event('change', { bubbles: true }));
           assert(state.slowMotion, '慢放开关未生效');
@@ -4014,13 +4029,24 @@
           assert(attempt.hit, '准备回放的投应命中');
           assert(startReplay(), '应能进入回放');
           assert(state.phase === 'replay' && state.replayTau === 0, '回放初始状态不对');
+          dom.slowToggle.checked = false;
+          dom.slowToggle.dispatchEvent(new Event('change', { bubbles: true }));
+          near(getTimeScale(), P.SLOW_RATE, 1e-12, '关闭慢放时回放倍率');
+          assert(dom.statusSub.textContent.indexOf('慢放 0.35×') >= 0, '关闭慢放时回放界面倍率不对');
+          dom.slowToggle.checked = true;
+          dom.slowToggle.dispatchEvent(new Event('change', { bubbles: true }));
+          near(getTimeScale(), P.SLOW_RATE, 1e-12, '打开慢放时回放倍率');
+          assert(dom.statusSub.textContent.indexOf('慢放 0.35×') >= 0, '打开慢放时回放界面倍率不对');
+          dom.slowToggle.checked = false;
+          dom.slowToggle.dispatchEvent(new Event('change', { bubbles: true }));
           advanceSimulation(attempt.tHit + 2);
           assert(state.phase === 'replay' && state.replayDone, '回放应停在判定瞬间');
           near(state.replayTau, attempt.tHit, 1e-9, '回放终点');
           assert(stopReplay(), '应能退出回放');
           assert(state.phase === 'result' && state.attempt === attempt, '退出回放后结果丢失');
           near(state.worldTime, attempt.freezeTime, 1e-9, '结果时刻');
-          return '回放停在 t靶 ' + attempt.tHit.toFixed(2) + ' s，退出后回到结果';
+          return '开关关闭或打开时回放均为 0.35× 且界面显示一致；停在 t靶 ' +
+            attempt.tHit.toFixed(2) + ' s，退出后回到结果';
         });
 
         check('再飞保留对照，换目标重置当前', function () {
